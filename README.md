@@ -127,7 +127,9 @@ python pipeline.py info             Inspect chains, ligand and pocket assignment
 python pipeline.py docking          Step 1: docking
 python pipeline.py prep             Step 2: MD system preparation
 python pipeline.py equil            Step 3: ions + EM + NVT + NPT
-python pipeline.py md               Step 4: production MD
+python pipeline.py md               Step 4: production MD (default 100 ns)
+python pipeline.py md --ns 200      Step 4 with a 200 ns production run
+python pipeline.py md --ns 300      Step 4 with a 300 ns production run
 python pipeline.py analysis         Step 5a: NPT-level analysis (run after equil)
 python pipeline.py mdanalysis       Step 5b: production-level analysis (run after md)
 python pipeline.py analysis --group qc         Equilibration QC energy plots
@@ -147,6 +149,14 @@ python pipeline.py report --ai      Append the LLM interpretation section
 Recommended order: run the steps one at a time and inspect the outputs before  
 continuing. `all` stops after equilibration on purpose, since production MD  
 takes hours to days.
+
+`--ns` sets the production length in ns (default 100). It updates `nsteps` in  
+the working copy of `md.mdp` using the `dt` from the template — 100 ns means  
+50,000,000 steps at `dt = 0.002` ps, 200 ns means 100,000,000, and so on. The  
+template `mdp/md.mdp` is never modified, and other mdp parameters are left  
+untouched. If `md.gro` already exists, the step is skipped; delete the `md.*`  
+files before rerunning at a different length, or keep `md.cpt` to extend the  
+same run with a larger `--ns`.
 
 ## Chain and Pocket Inspection
 

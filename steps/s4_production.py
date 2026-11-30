@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import sys
 
@@ -9,22 +10,62 @@ import config as cfg
 GMX = cfg.TOOLS["gmx"]
 
 
-def main():
+def read_mdp(md_dir):
+    path = os.path.join(md_dir, "md.mdp")
+    if not os.path.isfile(path):
+        return None
+    with open(path) as f:
+        return f.read()
+
+
+def nsteps_for_ns(ns, dt):
+    if ns <= 0:
+        sys.exit("!! --ns must be positive (e.g. --ns 200 or --ns 300)")
+    return int(round(ns * 1000.0 / dt))
+
+
+def configure_length(md_dir, ns):
+    src_mdp = os.path.join(PROJECT_DIR, "mdp", "md.mdp")
+    text = read_mdp(md_dir)
+    if text is None:
+        shutil.copy(src_mdp, os.path.join(md_dir, "md.mdp"))
+        text = read_mdp(md_dir)
+        print("[*] Copied md.mdp to working directory")
+
+    m_dt = re.search(r"^dt\s*=\s*([0-9.eE+-]+)", text, re.M)
+    dt = float(m_dt.group(1)) if m_dt else 0.002
+    target = nsteps_for_ns(ns, dt)
+    m_steps = re.search(r"^nsteps\s*=\s*(\d+)", text, re.M)
+    if not m_steps:
+        sys.exit("!! md.mdp has no nsteps entry; cannot set production length")
+    current = int(m_steps.group(1))
+    if current == target:
+        print(f"[*] md.mdp already requests {ns:g} ns (nsteps = {target})")
+        return False
+
+    text = text[:m_steps.start(1)] + str(target) + text[m_steps.end(1):]
+    with open(os.path.join(md_dir, "md.mdp"), "w") as f:
+        f.write(text)
+    print(f"[*] Production length: {ns:g} ns -> nsteps = {target} "
+          f"(dt = {dt} ps)")
+    return True
+
+
+def main(ns=100.0):
     md_dir = get_path(load_state(), "md_dir", what="MD working directory")
     if not os.path.isdir(md_dir):
         sys.exit(f"!! Working directory not found: {md_dir}")
 
-    dst_mdp = os.path.join(md_dir, "md.mdp")
-    if not os.path.exists(dst_mdp):
-        shutil.copy(os.path.join(PROJECT_DIR, "mdp", "md.mdp"), dst_mdp)
-        print("[*] Copied md.mdp to working directory")
-    else:
-        print("[*] md.mdp already exists (skipped; delete it manually to update)")
+    changed = configure_length(md_dir, ns)
 
     md_gro = os.path.join(md_dir, "md.gro")
     if os.path.exists(md_gro):
         print(f"\n[skip] {md_gro} already exists, skipping production MD.")
-        print("       To rerun, delete the md.* files first.")
+        if changed:
+            print("       md.mdp length was updated, but the finished trajectory "
+                  "is unchanged; delete the md.* files to rerun at the new length.")
+        else:
+            print("       To rerun, delete the md.* files first.")
         return
 
     print("\n[1/2] grompp: generating production run input ...")
@@ -35,6 +76,9 @@ def main():
     md_cpt = os.path.join(md_dir, "md.cpt")
     if os.path.exists(md_cpt):
         print("[*] Found md.cpt checkpoint, resuming production MD ...")
+        if changed:
+            print("       nsteps changed; -cpi resumes from the checkpoint "
+                  "and mdrun stops at the updated step count.")
         mdrun_cmd += ["-cpi", "md.cpt"]
 
     print("\n[2/2] mdrun: production MD (may take a long time)...")

@@ -16,9 +16,14 @@ def main():
     parser = argparse.ArgumentParser(description="DockMD: docking -> MD pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    for name in ("docking", "prep", "equil", "md"):
+    for name in ("docking", "prep", "equil"):
         p = sub.add_parser(name)
         p.set_defaults(func=name)
+
+    p_md = sub.add_parser("md", help="production MD")
+    p_md.add_argument("--ns", type=float, default=100.0,
+                      help="production length in ns (default: 100)")
+    p_md.set_defaults(func="md")
 
     p_all = sub.add_parser("all", help="run docking -> prep -> equil in sequence")
     p_all.set_defaults(func="all")
@@ -77,7 +82,7 @@ def main():
         s3_equil.main()
     elif args.func == "md":
         from steps import s4_production
-        s4_production.main()
+        s4_production.main(ns=args.ns)
     elif args.func == "analysis":
         from steps import s5_analysis
         s5_analysis.main(group=args.group, level="npt")
