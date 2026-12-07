@@ -1,40 +1,40 @@
 #script -f -c _python pipeline.py prep_ prep.log
 
 print cmd.get_names("objects")
-#['estradiol_docked', 'FLNA_receptor']
-#################################################view style1
-hide everything, FLNA_receptor
-show cartoon, FLNA_receptor
-color grey80, FLNA_receptor
+#['MOL009651_docked', 'AKT1_receptor']
+#################################################view style1：PyMOL
+hide everything, AKT1_receptor
+show cartoon, AKT1_receptor
+color grey80, AKT1_receptor
 bg_color white
 
-show sticks, estradiol_docked
-color yellow, estradiol_docked and elem C
-color red, estradiol_docked and elem O
-color blue, estradiol_docked and elem N
+show sticks, MOL009651_docked
+color yellow, MOL009651_docked and elem C
+color red, MOL009651_docked and elem O
+color blue, MOL009651_docked and elem N
 
-distance hbonds, estradiol_docked, FLNA_receptor, 3.5, mode=2
+distance hbonds, MOL009651_docked, AKT1_receptor, 3.5, mode=2
 
-select pocket, FLNA_receptor within 4 of estradiol_docked
+select pocket, AKT1_receptor within 4 of MOL009651_docked
 
 show sticks, pocket
 color cyan, pocket and elem C
 
-zoom estradiol_docked, 5
+zoom MOL009651_docked, 5
 label pocket and name CA, resn + resi
 
 hide sticks, elem H
-show sticks, (pocket or estradiol_docked) and elem H
-set cartoon_transparency, 0.3, FLNA_receptor
+show sticks, (pocket or MOL009651_docked) and elem H
+set cartoon_transparency, 0.3, AKT1_receptor
 
 ############################### vdW spheres---view style2
-show spheres, estradiol_docked
-set sphere_scale, 0.5, estradiol_docked
+show spheres, MOL009651_docked
+set sphere_scale, 0.5, MOL009651_docked
 
-show surface, FLNA_receptor
+show surface, AKT1_receptor
 set transparency, 0.5
 
-show surface, estradiol_docked
+show surface, MOL009651_docked
 
 ##########pymol Save
 cd C:/Users/Desktop/docked
@@ -57,7 +57,7 @@ ffmpeg -framerate 30 -start_number 1 -i dock_%04d.png -vf "pad=ceil(iw/2)*2:ceil
 
 ###########
 save C:/Users/Desktop/ampyrone_docking_result.pse
-save C:/Users/Desktop/FLNA_with_ampyrone.pdb
+save C:/Users/Desktop/AKT1_with_ampyrone.pdb
 ray 2400, 1800
 png C:/Users/Desktop/ampyrone_docking_result.png, dpi=300
 
@@ -65,13 +65,13 @@ png C:/Users/Desktop/ampyrone_docking_result.png, dpi=300
 hide everything
 show cartoon, all
 
-select ligand, estradiol_docked
-select pocket, byres (FLNA_receptor within 4.0 of ligand)
+select ligand, MOL009651_docked
+select pocket, byres (AKT1_receptor within 4.0 of ligand)
 
-show surface, FLNA_receptor
-color grey80, FLNA_receptor
-set surface_color, grey80, FLNA_receptor
-set transparency, 0, FLNA_receptor
+show surface, AKT1_receptor
+color grey80, AKT1_receptor
+set surface_color, grey80, AKT1_receptor
+set transparency, 0, AKT1_receptor
 
 show sticks, ligand
 color magenta, ligand
@@ -88,3 +88,25 @@ hide labels, hbonds
 
 hide cartoon, all
 zoom ligand, 8
+
+#################################################view style4：Discovery Studio (DS) Visualizer
+标准文献级 2D 相互作用图
+1. 看氨基酸残基（带颜色的圆圈）
+圆圈里的文字代表与你的药物发生相互作用的氨基酸（例如 TYR A:272，表示 A 链上的第 272 位酪氨酸）。
+
+圆圈的颜色直接代表了相互作用力的类型：
+绿色圆圈（如 VAL A:201, ASN A:199）：代表范德华力（van der Waals）和碳氢键。这是一种较弱的、非特异性的吸引力，氨基酸就像软垫一样包裹着药物，帮助药物稳定在口袋里。
+粉色圆圈（如 GLN A:79, TRP A:80, LEU A:264）：代表疏水作用和π 相关作用（如 Alkyl 烷基作用）。这说明药物的疏水部分（如苯环）与这些氨基酸的疏水侧链结合得很好。
+浅蓝色/淡紫色大圆圈（如 TRP A:80 背后的底色）：通常代表芳香环之间的共轭作用（如 Pi-Pi 堆积）。
+
+2. 看虚线（作用力的连线）
+图中的每一根虚线都代表一种分子间作用力，线型和颜色同样有讲究：
+粉色粗虚线（Amide-Pi Stacked / Pi-Pi Stacked）：这是π−π堆积作用。你看药物右侧的两个苯环，它们正好与 TRP A:80 和 GLN A:79 形成了这种作用力。这说明药物通过芳香环“平躺”或“面对面”地贴合在蛋白上。
+浅粉色/紫色虚线（Alkyl / Pi-Alkyl）：这是疏水/烷基作用。比如 LEU A:264、LYS A:268 指向药物苯环的虚线。氨基酸的碳链与药物的碳环相互靠近，排斥水分子，从而紧密结合。
+绿色虚线（Carbon Hydrogen Bond）：这是碳氢键。比如 SER A:205 指向药物右侧。注意它不是传统的强氢键（O-H 或 N-H），而是碳原子与电负性原子之间的弱相互作用。
+浅灰色/浅绿色虚线（van der Waals）：代表范德华力，由于距离较近产生的微弱吸引力。
+
+3. 看中间的药物分子（配体）
+药物分子被画成了标准的二维化学结构（有羟基、醚键、羰基和苯环）。
+
+最引人注目的是，它左侧的糖环（或者类似糖的结构）主要被绿色圆圈包围，说明它主要靠范德华力和碳氢键与蛋白结合；而右侧的芳香双环系统则深深插入了粉色圆圈区域，靠强烈的π−π 堆积和疏水作用锚定在口袋里。
