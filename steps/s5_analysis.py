@@ -28,6 +28,20 @@ def group_qc(md_dir, level="npt"):
         print(f"Extracting data: {term} -> {out_file}")
         run([GMX, "energy", "-f", xvg_file, "-o", out_file],
             cwd=md_dir, stdin_str=f"{term}\n0\n", quiet=True)
+        has_data = False
+        out_path = os.path.join(md_dir, out_file)
+        if os.path.isfile(out_path):
+            with open(out_path) as fh:
+                for line in fh:
+                    if line.startswith(('#', '@')):
+                        continue
+                    if line.strip():
+                        has_data = True
+                        break
+        if not has_data:
+            sys.exit(f"!! Term '{term}' produced no data in {out_file} "
+                     f"(source: {xvg_file}). Check available terms with: "
+                     f"gmx energy -f {xvg_file}")
 
     def plot_xvg(plt, xvg_file, title, ylabel, color="b", ax=None, robust_y=False):
         data = []
@@ -148,7 +162,8 @@ def _lig_resname(md_dir):
                         name = s.split()[0]
                         if not name.startswith("Protein"):
                             return name
-    return "UNK"
+    sys.exit("!! Ligand residue name could not be determined "
+             "(checked acpype itp, state.json and topol.top)")
 
 
 def _read_groups(ndx_path):
@@ -195,20 +210,25 @@ def group_dynamics(md_dir, level="npt"):
         cwd=md_dir, stdin_str="Protein\nSystem\n", quiet=True)
     run([GMX, "rmsf", "-s", tpr, "-f", center, "-o", f"{level}_rmsf.xvg", "-res"],
         cwd=md_dir, stdin_str="Protein\n", quiet=True)
+    ndx_path = os.path.join(md_dir, f"index_{level}.ndx")
     run([GMX, "make_ndx", "-f", tpr, "-o", f"index_{level}.ndx"],
         cwd=md_dir, stdin_str="q\n", quiet=True)
-    lig_num = _find_group_number(os.path.join(md_dir, f"index_{level}.ndx"),
-                                 [f"r_{resname}", resname])
+    lig_num = _find_group_number(ndx_path, [f"r_{resname}", resname])
     if lig_num is None:
-        groups = _read_groups(os.path.join(md_dir, f"index_{level}.ndx"))
+        groups = _read_groups(ndx_path)
         sys.exit(f"!! Ligand group for residue '{resname}' not found in "
                  f"index_{level}.ndx. Available groups: {groups}")
+    prot_num = _find_group_number(ndx_path, ["Protein"])
+    if prot_num is None:
+        sys.exit(f"!! 'Protein' group not found in index_{level}.ndx; "
+                 "cannot select receptor group for hbond")
     hb_tool, is_legacy = _pick_hbond_tool()
     if is_legacy:
-        print(f"Using gmx {hb_tool} (legacy hbond, same as original script)")
+        print(f"Using gmx {hb_tool} (legacy hbond, Protein={prot_num}, "
+              f"ligand={lig_num})")
         run([GMX, hb_tool, "-s", tpr, "-f", traj, "-n", f"index_{level}.ndx",
              "-num", f"{level}_hbnum.xvg", "-tu", "ns", "-r", "0.35"],
-            cwd=md_dir, stdin_str=f"1\n{lig_num}\n", quiet=True)
+            cwd=md_dir, stdin_str=f"{prot_num}\n{lig_num}\n", quiet=True)
     else:
         print("Warning: gmx hbond-legacy not found in this GROMACS build; "
               "falling back to the rewritten gmx hbond. If the ligand has no "
@@ -216,7 +236,7 @@ def group_dynamics(md_dir, level="npt"):
               "hbond-legacy (conda-forge builds include it).")
         run([GMX, hb_tool, "-s", tpr, "-f", traj, "-n", f"index_{level}.ndx",
              "-num", f"{level}_hbnum.xvg", "-tu", "ns"],
-            cwd=md_dir, stdin_str=f"1\n{lig_num}\n", quiet=True)
+            cwd=md_dir, stdin_str=f"{prot_num}\n{lig_num}\n", quiet=True)
 
     if level == "npt":
         pdf_path = os.path.join(_analysis_dir(md_dir), "02_Dynamics_Analysis.pdf")
