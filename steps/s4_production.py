@@ -86,9 +86,10 @@ def main(ns=100.0):
 
     print("\n================ Production MD finished! ================")
     print(f"Trajectory: {os.path.join(md_dir, 'md.xtc')}")
-    print("Next step: python pipeline.py analysis")
-    print("Note: equilibration analyses use npt.xtc (see analysis --group dynamics/qc); "
-          "for production trajectory analysis replace npt with md in the corresponding gmx commands.")
+    print("Next step: python pipeline.py mdanalysis")
+    print("Note: equilibration QC (npt.xtc) is available via "
+          "'python pipeline.py analysis --group qc'; "
+          "this command analyses the production trajectory (md.xtc).")
 
 
 if __name__ == "__main__":
