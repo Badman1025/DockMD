@@ -29,7 +29,7 @@ def group_qc(md_dir, level="npt"):
         run([GMX, "energy", "-f", xvg_file, "-o", out_file],
             cwd=md_dir, stdin_str=f"{term}\n0\n", quiet=True)
 
-    def plot_xvg(plt, xvg_file, title, ylabel, color="b", ax=None):
+    def plot_xvg(plt, xvg_file, title, ylabel, color="b", ax=None, robust_y=False):
         data = []
         with open(os.path.join(md_dir, xvg_file), 'r') as f:
             for line in f:
@@ -54,6 +54,22 @@ def group_qc(md_dir, level="npt"):
         ax.set_ylabel(ylabel, fontsize=12)
         ax.grid(True, linestyle='--', alpha=0.6)
 
+        if robust_y:
+            ys = sorted(y)
+            n = len(ys)
+            lo = ys[int(0.02 * (n - 1))]
+            hi = ys[int(0.98 * (n - 1))]
+            if hi <= lo:
+                lo, hi = min(y), max(y)
+                if hi <= lo:
+                    hi = lo + abs(lo) * 0.01 + 1e-9
+            ax.set_ylim(lo, hi)
+            peak = max(y)
+            if peak > hi:
+                ax.annotate(f"peak {peak:.3e} off-scale",
+                            xy=(0.03, 0.92), xycoords="axes fraction",
+                            fontsize=9, color=color)
+
     plt = _setup_matplotlib()
 
     print("Extracting data and plotting...")
@@ -67,7 +83,8 @@ def group_qc(md_dir, level="npt"):
     fig.suptitle('GROMACS Equilibration QC Plots', fontsize=16)
 
     plot_xvg(plt, "em_potential.xvg", "Energy Minimization",
-             "Potential Energy (kJ/mol)", color="purple", ax=axs[0, 0])
+             "Potential Energy (kJ/mol)", color="purple", ax=axs[0, 0],
+             robust_y=True)
     axs[0, 0].set_xlabel("Step")
     plot_xvg(plt, "nvt_temp.xvg", "NVT Equilibration",
              "Temperature (K)", color="red", ax=axs[0, 1])
