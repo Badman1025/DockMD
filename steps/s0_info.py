@@ -18,12 +18,13 @@ AA3_TO_1 = {
     "SER": "S", "THR": "T", "TRP": "W", "TYR": "Y", "VAL": "V",
     "MSE": "M", "SEC": "U", "PYL": "O",
 }
-CONTACT_CUTOFF = 5.0
 INTERFACE_CUTOFF = 4.5
 INTERFACE_SEARCH = 8.0
 DISULFIDE_CUTOFF = 2.5
-BOX_MARGIN = 6.0
-MIN_BOX = 20.0
+PEPTIDE_MAX_RES = 30
+PEPTIDE_RATIO = 0.30
+BOX_MARGIN = 8.0   # extra box edge over the largest ligand diameter (A)
+BOX_MIN = 16       # lower bound for the suggested box edge (A)
 
 
 def _element_from_pdb_name(name, is_het):
@@ -38,15 +39,6 @@ def _element_from_pdb_name(name, is_het):
     if is_het and len(letters) >= 2 and letters[:2].upper() in TWO_LETTER_ELEMENTS:
         return letters[:2].upper()
     return letters[0].upper()
-
-
-def _element_from_mol2_type(atom_type):
-    head = atom_type.split(".")[0]
-    if not head:
-        return "X"
-    if len(head) >= 2 and head[1].islower():
-        return head[:2].upper()
-    return head[:1].upper()
 
 
 def read_pdb(path):
@@ -97,83 +89,6 @@ def read_pdb(path):
     return atoms, skipped, residues
 
 
-def read_sdf(path):
-    lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
-    if len(lines) < 4:
-        sys.exit(f"!! Ligand file is too short: {path}")
-    atoms = []
-    if "V3000" in lines[3]:
-        in_atom = False
-        for line in lines:
-            if "BEGIN ATOM" in line:
-                in_atom = True
-                continue
-            if "END ATOM" in line:
-                in_atom = False
-                continue
-            if not in_atom or not line.startswith("M  V30 "):
-                continue
-            parts = line[7:].split()
-            if len(parts) < 6 or not parts[0].isdigit():
-                continue
-            atoms.append({
-                "element": parts[1].upper(),
-                "xyz": (float(parts[2]), float(parts[3]), float(parts[4])),
-                "name": parts[1] + parts[0],
-            })
-        return atoms
-    try:
-        n_atoms = int(lines[3][:3])
-    except ValueError:
-        sys.exit(f"!! Unrecognized SDF counts line in {path}: {lines[3]!r}")
-    for i in range(4, min(4 + n_atoms, len(lines))):
-        parts = lines[i].split()
-        if len(parts) < 4:
-            continue
-        atoms.append({
-            "element": parts[3].upper(),
-            "xyz": (float(parts[0]), float(parts[1]), float(parts[2])),
-            "name": parts[3] + str(len(atoms) + 1),
-        })
-    return atoms
-
-
-def read_mol2(path):
-    atoms = []
-    in_atom = False
-    for line in open(path, encoding="utf-8", errors="replace"):
-        s = line.strip()
-        if s.startswith("@<TRIPOS>"):
-            in_atom = s == "@<TRIPOS>ATOM"
-            continue
-        if not in_atom or not s:
-            continue
-        parts = s.split()
-        if len(parts) < 6:
-            continue
-        atoms.append({
-            "element": _element_from_mol2_type(parts[5]),
-            "xyz": (float(parts[2]), float(parts[3]), float(parts[4])),
-            "name": parts[1],
-        })
-    return atoms
-
-
-def read_ligand(path):
-    ext = os.path.splitext(path)[1].lower()
-    if ext in (".sdf", ".mol"):
-        atoms = read_sdf(path)
-    elif ext == ".mol2":
-        atoms = read_mol2(path)
-    elif ext in (".pdb", ".ent"):
-        atoms, _skipped, _res = read_pdb(path)
-    else:
-        sys.exit(f"!! Unsupported ligand format: {ext} (use .sdf, .mol, .mol2 or .pdb)")
-    if not atoms:
-        sys.exit(f"!! No atoms parsed from ligand file: {path}")
-    return atoms
-
-
 class Grid:
     def __init__(self, points, cell):
         self.cell = cell
@@ -201,22 +116,6 @@ class Grid:
                         if d2 <= r2:
                             out.append((idx, math.sqrt(d2)))
         return out
-
-
-def centroid(points):
-    n = len(points)
-    return tuple(sum(p[i] for p in points) / n for i in range(3))
-
-
-def extents(points):
-    return tuple(max(p[i] for p in points) - min(p[i] for p in points) for i in range(3))
-
-
-def element_counts(atoms):
-    counts = {}
-    for a in atoms:
-        counts[a["element"]] = counts.get(a["element"], 0) + 1
-    return counts
 
 
 def chain_inventory(atoms, residues):
@@ -293,34 +192,6 @@ def heavy_by_chain(atoms):
     return out
 
 
-def pocket_stats(lig_xyz, chain_atoms):
-    points = [a["xyz"] for a in chain_atoms]
-    grid = Grid(points, CONTACT_CUTOFF)
-    hit_atoms = set()
-    residues = {}
-    for p in lig_xyz:
-        for idx, d in grid.near(p, CONTACT_CUTOFF):
-            hit_atoms.add(idx)
-            key = (chain_atoms[idx]["resname"], chain_atoms[idx]["resseq"])
-            if key not in residues or d < residues[key]:
-                residues[key] = d
-    min_dist = min(residues.values()) if residues else float("inf")
-    if min_dist == float("inf"):
-        for p in lig_xyz:
-            for q in points:
-                d = math.dist(p, q)
-                if d < min_dist:
-                    min_dist = d
-            if min_dist <= 1.5:
-                break
-    return {
-        "n_atoms": len(hit_atoms),
-        "n_res": len(residues),
-        "min_dist": min_dist,
-        "residues": sorted(residues.items(), key=lambda kv: kv[1]),
-    }
-
-
 def disulfides(atoms):
     sg = [a for a in atoms if a["element"] == "S" and a["name"].upper() == "SG"]
     bonds = []
@@ -361,13 +232,6 @@ def chain_interfaces(chain_atoms, order):
     return pairs
 
 
-def format_residues(items, limit=6):
-    shown = [f"{name}{num}" for (name, num), _d in items[:limit]]
-    if len(items) > limit:
-        shown.append(f"+{len(items) - limit} more")
-    return ", ".join(shown) if shown else "-"
-
-
 def resolve_protein(pdb_path):
     raw_dir = os.path.join(PROJECT_DIR, cfg.RAW_DATA_DIR)
     path = pdb_path or os.path.join(raw_dir, cfg.PROTEIN_PDB)
@@ -380,61 +244,140 @@ def resolve_protein(pdb_path):
     return path
 
 
-def resolve_ligand(ligand_path, protein_path):
-    if ligand_path:
-        if not os.path.isfile(ligand_path):
-            sys.exit(f"!! Ligand file not found: {ligand_path}")
-        return ligand_path
-    raw_dir = os.path.join(PROJECT_DIR, cfg.RAW_DATA_DIR)
-    configured = os.path.join(raw_dir, cfg.PROTEIN_PDB)
-    if os.path.abspath(protein_path) != os.path.abspath(configured):
-        return _sibling_ligand(protein_path)
-    preferred = os.path.join(raw_dir, f"{cfg.LIGAND_NAME}.sdf")
-    if os.path.isfile(preferred):
-        return preferred
-    if os.path.isdir(raw_dir):
-        sdfs = sorted(n for n in os.listdir(raw_dir) if n.lower().endswith(".sdf"))
-        if sdfs:
-            return os.path.join(raw_dir, sdfs[0])
-    return None
+def read_sdf_heavy_atoms(path):
+    """Return heavy-atom coordinates (A) from the first V2000 record of an SDF.
 
-
-def _sibling_ligand(protein_path):
-    folder = os.path.dirname(os.path.abspath(protein_path))
-    stem = os.path.splitext(os.path.basename(protein_path))[0]
-    exact = [os.path.join(folder, stem + ext) for ext in (".sdf", ".mol2", ".mol")]
-    for path in exact:
-        if os.path.isfile(path):
-            return path
-    prefix = stem.split("-")[0].split("_")[0]
-    if len(prefix) < 3:
-        return None
-    if os.path.isdir(folder):
-        for name in sorted(os.listdir(folder)):
-            low = name.lower()
-            if not low.endswith((".sdf", ".mol2", ".mol")):
-                continue
-            if name.startswith(prefix + "-") or name.startswith(prefix + "_"):
-                return os.path.join(folder, name)
-    return None
-
-
-def het_extras(groups, lig_xyz):
-    lig_center = centroid(lig_xyz)
-    extras = set()
-    for key, group in groups.items():
-        if key[1] in WATER_RESNAMES:
+    Skips hydrogens and returns [] on unreadable/non-V2000 input. Only the
+    first record is used (one ligand per SDF is the pipeline convention).
+    """
+    coords = []
+    n_atoms = None
+    with open(path, encoding="utf-8", errors="replace") as f:
+        lines = f.read().splitlines()
+    for idx, line in enumerate(lines[:4]):
+        if idx == 3 and "V2000" in line:
+            try:
+                n_atoms = int(line[0:3])
+            except ValueError:
+                return []
+    if not n_atoms or n_atoms <= 0:
+        return []
+    atom_lines = lines[4:4 + n_atoms]
+    for line in atom_lines:
+        if len(line) < 34:
             continue
-        center = centroid([a["xyz"] for a in group])
-        if math.dist(center, lig_center) < 1.5:
+        element = line[31:34].strip().upper()
+        if element == "H":
             continue
-        extras.add(f"{key[1]}({key[0] or '-'}{key[2]})")
-    return sorted(extras)
+        try:
+            coords.append((float(line[0:10]), float(line[10:20]),
+                           float(line[20:30])))
+        except ValueError:
+            continue
+    return coords
 
 
-def main(pdb_path=None, ligand_path=None, ligand_chain=None):
+def ligand_sizes(raw_dir):
+    """Scan *.sdf and return rows of (name, n_heavy, diameter, note)."""
+    sdf_files = sorted(f for f in os.listdir(raw_dir)
+                       if f.lower().endswith(".sdf")) if os.path.isdir(raw_dir) else []
+    rows = []
+    for f in sdf_files:
+        path = os.path.join(raw_dir, f)
+        xyz = read_sdf_heavy_atoms(path)
+        name = os.path.splitext(f)[0]
+        if len(xyz) < 2:
+            rows.append((name, len(xyz), 0.0, "unreadable or too few atoms"))
+            continue
+        diameter = max(math.dist(xyz[i], xyz[j])
+                       for i in range(len(xyz)) for j in range(i + 1, len(xyz)))
+        rows.append((name, len(xyz), diameter, ""))
+    return rows
+
+
+def suggest_functional_chains(order, inventory, bonds):
+    """Recommend the functional polymer-chain set from structure alone.
+
+    Signals (ligand-independent):
+      1. short peptide chains are candidate ligands/inhibitors, not receptor;
+      2. inter-chain disulfides force both partners to be kept together;
+      3. a short peptide that is disulfide-linked to a kept chain is retained
+         (removing it would leave a free cysteine);
+      4. inter-chain interfaces are NOT used to decide membership, because a
+         peptide ligand also contacts the receptor - using interfaces would
+         wrongly absorb it into the receptor set;
+      5. if every chain is short, keep the largest and warn.
+    Returns (keep_list, notes).
+    """
+    notes = []
+    if not order:
+        return [], notes
+    max_res = max(inventory[c]["n_res"] for c in order)
+    short = {c for c in order
+             if inventory[c]["n_res"] <= PEPTIDE_MAX_RES
+             and inventory[c]["n_res"] < PEPTIDE_RATIO * max_res}
+
+    parent = {c: c for c in order}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    for a, b, _d in bonds:
+        ca, cb = a["chain"], b["chain"]
+        if ca != cb and ca in parent and cb in parent:
+            union(ca, cb)
+
+    comps = {}
+    for c in order:
+        comps.setdefault(find(c), []).append(c)
+    keep = set()
+    for _root, members in comps.items():
+        if any(c not in short for c in members):
+            keep.update(members)
+            for c in members:
+                if c in short:
+                    partners = [m for m in members if m != c]
+                    notes.append(f"short chain {c or '-'} is disulfide-linked to "
+                                 + "+".join(p or "-" for p in partners)
+                                 + ": kept to avoid a free cysteine")
+
+    if not keep:
+        largest = max(order, key=lambda c: inventory[c]["n_res"])
+        keep.add(largest)
+        notes.append("all polymer chains are short; kept the largest as receptor, "
+                     "check manually")
+
+    for c in order:
+        if c in short and c not in keep:
+            notes.append(f"short chain {c or '-'} ({inventory[c]['n_res']} residues) "
+                         "is peptide-like and omitted from the receptor chain set")
+
+    dropped = [c for c in order if c not in keep]
+    if dropped:
+        biggest_kept = max((inventory[c]["n_res"] for c in keep), default=0)
+        full = [c for c in dropped
+                if inventory.get(c, {}).get("n_res", 0) >= PEPTIDE_MAX_RES
+                and (PEPTIDE_RATIO * biggest_kept <=
+                     inventory.get(c, {}).get("n_res", 0) < biggest_kept)]
+        if full:
+            notes.append("omitted chain(s) " + "+".join(c or "-" for c in full)
+                         + " are similar in length to the receptor: they may be "
+                         "homologous copies hosting an independent binding site")
+
+    keep_list = [c for c in order if c in keep]
+    return keep_list, notes
+
+
+def main(pdb_path=None):
     protein_path = resolve_protein(pdb_path)
-    ligand_chain = ligand_chain.strip().upper() if ligand_chain else None
     configured_path = os.path.join(PROJECT_DIR, cfg.RAW_DATA_DIR, cfg.PROTEIN_PDB)
     is_configured = os.path.abspath(protein_path) == os.path.abspath(configured_path)
     atoms, skipped_altloc, residues = read_pdb(protein_path)
@@ -464,9 +407,8 @@ def main(pdb_path=None, ligand_path=None, ligand_chain=None):
         seq = residue_sequence(atoms, chain)
         if len(seq) > 46:
             seq = seq[:43] + "..."
-        tag = "  <- ligand chain" if chain == ligand_chain else ""
         print(f"    {chain or '-':<6} {rec['n_res']:>8} {rec['heavy']:>6}  "
-              f"{rec['range']:<9}  {seq}{tag}")
+              f"{rec['range']:<9}  {seq}")
 
     stem = os.path.splitext(os.path.basename(protein_path))[0]
     csv_path = os.path.join(PROJECT_DIR, cfg.RESULT_DIR,
@@ -474,67 +416,7 @@ def main(pdb_path=None, ligand_path=None, ligand_chain=None):
     write_inventory_csv(csv_path, order, inventory, atoms)
     print(f"    saved: {os.path.relpath(csv_path, PROJECT_DIR)}")
 
-    ligand_atoms = None
-    ligand_label = ""
-    chosen_group = None
-    stats = {}
-    if ligand_chain:
-        target = ligand_chain.strip().upper()
-        if target not in order:
-            sys.exit(f"!! Chain '{ligand_chain}' not present. "
-                     f"Chain IDs in {os.path.basename(protein_path)}: "
-                     + "+".join(c or "-" for c in order))
-        ligand_atoms = [a for a in atoms if a["chain"] == target]
-        ligand_label = f"polymer chain {target} of the input structure"
-        analysis_order = [c for c in order if c != target]
-    else:
-        analysis_order = list(order)
-        resolved = resolve_ligand(ligand_path, protein_path)
-        if resolved:
-            ligand_atoms = read_ligand(resolved)
-            ligand_label = os.path.basename(resolved)
-        else:
-            candidates = [(k, v) for k, v in groups.items() if k[1] not in WATER_RESNAMES]
-            if candidates:
-                chosen_group, ligand_atoms = max(candidates, key=lambda kv: len(kv[1]))
-                ligand_label = (f"internal HETATM {chosen_group[1]} "
-                                f"{chosen_group[0] or '-'}{chosen_group[2]}")
-
-    if ligand_atoms is None:
-        print("\n[2] Ligand: none found (no --ligand, no *.sdf, no non-water HETATM)")
-        warnings.append("no ligand available: FIXED_CENTER cannot be derived, docking would "
-                        "fall back to the protein centroid (blind docking)")
-    else:
-        heavy = [a for a in ligand_atoms if a["element"] != "H"]
-        if not heavy:
-            sys.exit("!! Ligand contains no heavy atoms")
-        lig_xyz = [a["xyz"] for a in heavy]
-        cx = centroid(lig_xyz)
-        ext = extents(lig_xyz)
-        formula = " ".join(f"{el}{n}" for el, n in sorted(element_counts(heavy).items()))
-        print(f"\n[2] Ligand: {ligand_label}")
-        print(f"    heavy atoms {len(heavy)} | composition {formula}")
-        print(f"    centroid ({cx[0]:.3f}, {cx[1]:.3f}, {cx[2]:.3f})")
-        print(f"    extent {ext[0]:.1f} x {ext[1]:.1f} x {ext[2]:.1f} A")
-        if len(heavy) < 4:
-            warnings.append("ligand has fewer than 4 heavy atoms: pocket assignment may be unreliable")
-        others = het_extras(groups, lig_xyz)
-        if others:
-            warnings.append("additional non-water HETATM groups present: " + ", ".join(others))
-
-        print(f"\n[3] Pocket assignment (heavy-atom cutoff {CONTACT_CUTOFF:.1f} A)")
-        print("    chain  min_dist  atoms<cut  residues")
-        for chain in analysis_order:
-            ca = chain_atoms.get(chain, [])
-            if not ca:
-                continue
-            st = pocket_stats(lig_xyz, ca)
-            stats[chain] = st
-            md = f"{st['min_dist']:.2f}" if st["min_dist"] != float("inf") else "n/a"
-            print(f"    {chain or '-':<6} {md:>8} {st['n_atoms']:>10}  {format_residues(st['residues'])}")
-
-    print(f"\n[4] Chain interfaces (heavy-atom cutoff {INTERFACE_CUTOFF:.1f} A)")
-    pairs = []
+    print(f"\n[2] Chain interfaces (heavy-atom cutoff {INTERFACE_CUTOFF:.1f} A)")
     if len(order) < 2:
         print("    single polymer chain, no interface")
     else:
@@ -544,16 +426,8 @@ def main(pdb_path=None, ligand_path=None, ligand_chain=None):
         for a, b, d, n_close in pairs[:10]:
             print(f"    {a or '-'}-{b or '-'}: min {d:.2f} A, {n_close} atom pairs within cutoff")
 
-    if ligand_atoms is None and pairs:
-        together = {p[0] for p in pairs} | {p[1] for p in pairs}
-        short = [c for c in order if inventory[c]["n_res"] <= 30 and c in together]
-        if short:
-            warnings.append("short chain(s) " + "+".join(c or "-" for c in short)
-                            + " contact the receptor and may be the ligand: "
-                            + f"rerun with --ligand-chain {short[0]}")
-
     bonds, free_sg = disulfides([a for a in atoms if not a["het"]])
-    print(f"\n[5] Disulfides (SG-SG cutoff {DISULFIDE_CUTOFF:.1f} A)")
+    print(f"\n[3] Disulfides (SG-SG cutoff {DISULFIDE_CUTOFF:.1f} A)")
     if not bonds:
         print("    none detected")
     for a, b, d in bonds:
@@ -563,63 +437,54 @@ def main(pdb_path=None, ligand_path=None, ligand_chain=None):
     if free_sg:
         print(f"    cysteines without SG partner: {len(free_sg)}")
 
-    print("\n[6] Suggested config")
-    suggested = ""
-    if ligand_atoms is not None and stats:
-        pocket = [c for c, st in stats.items() if st["n_atoms"] >= 3 or st["min_dist"] <= 3.5]
-        if not pocket:
-            closest = min(stats.items(), key=lambda kv: kv[1]["min_dist"])
-            pocket = [closest[0]]
-            warnings.append(f"ligand is farther than {CONTACT_CUTOFF:.0f} A from every chain "
-                            f"(closest {closest[0] or '-'} at {closest[1]['min_dist']:.2f} A): "
-                            f"check that the ligand file matches the structure")
-        keep = list(pocket)
-        for a, b, _d in bonds:
-            for held, dropped in ((a, b), (b, a)):
-                if held["chain"] in keep and dropped["chain"] not in keep:
-                    warnings.append(f"chain {dropped['chain'] or '-'} is disulfide-linked to "
-                                    f"{held['chain'] or '-'}: removing it leaves a free cysteine")
-                    keep.append(dropped["chain"])
-        suggested = "".join(c for c in analysis_order if c in keep)
-        excluded = [c for c in analysis_order if c not in keep]
-        if excluded:
-            warnings.append("chain(s) " + "+".join(c or "-" for c in excluded)
-                            + " do not contact the ligand and are omitted")
-            biggest = max((inventory[c]["n_res"] for c in keep if c in inventory), default=0)
-            full = [c for c in excluded
-                    if inventory.get(c, {}).get("n_res", 0) >= 0.5 * biggest and biggest >= 40]
-            if full:
-                warnings.append("omitted chain(s) " + "+".join(c or "-" for c in full)
-                                + " are full-length copies, not peptides: "
-                                + "they may host an independent binding site")
-        if len(pocket) > 1:
-            warnings.append("binding site spans " + "+".join(c or "-" for c in pocket)
-                            + ": keep all of them, otherwise the pocket is incomplete")
+    print("\n" + "=" * 74)
+    print("  SDF ligand inspection (box-size guidance only; no ligand is selected)")
+    print("=" * 74)
+    raw_dir = os.path.join(PROJECT_DIR, cfg.RAW_DATA_DIR)
+    lig_rows = ligand_sizes(raw_dir)
+    error_notes = []
+    if not lig_rows:
+        print(f"\n[4] Ligand sizes: no *.sdf found in {cfg.RAW_DATA_DIR}")
+        suggested_box = None
+    else:
+        print("\n[4] Ligand sizes (from *.sdf)")
+        print("    ligand                 heavy  diameter (A)")
+        valid_d = []
+        for name, n_heavy, dia, note in lig_rows:
+            shown = f"{dia:.1f}" if not note else "n/a"
+            print(f"    {name:<22} {n_heavy:>5}  {shown:>10}")
+            if note:
+                error_notes.append(f"{name}: {note}")
+            else:
+                valid_d.append(dia)
+        if valid_d:
+            diameter = max(valid_d)
+            suggested_box = max(BOX_MIN, int(math.ceil((diameter + BOX_MARGIN) / 2.0) * 2))
+            print(f"    largest diameter: {diameter:.1f} A")
+            print(f"    suggested BOX_SIZE = {suggested_box} A "
+                  f"(largest diameter + {BOX_MARGIN:.0f} A margin, rounded up)")
+        else:
+            suggested_box = None
+            print("    no readable ligand; BOX_SIZE must be set manually")
 
+    print("\n[5] Suggested config")
+    keep_list, chain_notes = suggest_functional_chains(order, inventory, bonds)
+    warnings.extend(chain_notes)
+    suggested = "".join(keep_list)
     if suggested:
         print(f'    PROTEIN_CHAINS  = "{suggested}"')
         if is_configured and suggested != cfg.PROTEIN_CHAINS:
             print(f'    note: config.py currently has "{cfg.PROTEIN_CHAINS}"')
-    else:
-        print("    no suggestion available: select chains manually and set FIXED_CENTER "
-              "from a known binding site")
-
-    if ligand_atoms is not None:
-        heavy = [a for a in ligand_atoms if a["element"] != "H"]
-        cx = centroid([a["xyz"] for a in heavy])
-        ext = extents([a["xyz"] for a in heavy])
-        box = max(MIN_BOX, math.ceil((max(ext) + 2 * BOX_MARGIN) / 2.0) * 2.0)
-        print(f"    FIXED_CENTER    = ({cx[0]:.3f}, {cx[1]:.3f}, {cx[2]:.3f})")
-        print(f"    BOX_SIZE        = {int(box)}")
-        if is_configured:
-            if cfg.FIXED_CENTER is None:
-                print("    note: config.py leaves FIXED_CENTER unset (protein-centroid fallback)")
-            elif math.dist(cx, cfg.FIXED_CENTER) > 2.0:
-                print(f"    note: config.py center is {math.dist(cx, cfg.FIXED_CENTER):.2f} A away "
-                      f"from the ligand centroid")
-        if box > 40:
-            warnings.append(f"ligand is large (max extent {max(ext):.1f} A): "
-                            f"a {int(box)} A box will slow the search")
+    if suggested_box is not None:
+        print(f"    BOX_SIZE        = {suggested_box}")
+        if is_configured and suggested_box != cfg.BOX_SIZE:
+            print(f"    note: config.py currently has BOX_SIZE = {cfg.BOX_SIZE}")
+    print("    FIXED_CENTER is set in config.py; with FIXED_CENTER")
+    print("    unset, docking auto-detects the pocket centre from the cocrystal")
+    print("    HETATM group (or falls back to the whole-protein centroid).")
+    print("    The chains above are derived from the structure alone; the sizes")
+    print(f"    only size the box - docking screens every *.sdf in {cfg.RAW_DATA_DIR}.")
+    warnings.extend(error_notes)
 
     if any(not c for c in order):
         warnings.append("structure contains blank chain IDs: assign chain identifiers "
@@ -635,12 +500,12 @@ def main(pdb_path=None, ligand_path=None, ligand_chain=None):
         warnings.append(f"{len(free_sg)} cysteine(s) without an SG partner: "
                         f"pdb2gmx may need explicit SS bonds or protonation")
 
-    print("\n[7] Warnings")
+    print("\n[6] Warnings")
     if not warnings:
         print("    none")
     for w in warnings:
         print(f"    - {w}")
 
     print("\n[OK] Inspection finished (chain inventory saved as CSV in "
-          f"{cfg.RESULT_DIR}). Update config.py, then run: "
-          "python pipeline.py docking")
+          f"{cfg.RESULT_DIR}). Update PROTEIN_CHAINS / BOX_SIZE in config.py, "
+          "then run: python pipeline.py docking")

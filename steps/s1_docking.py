@@ -154,6 +154,19 @@ def main():
         for name, s in scores:
             f.write(f"{name},{s}\n")
 
+    ranked = sorted((s, name) for name, s in scores if s is not None)
+    print("\n[best] Ligands ranked by mode 1 affinity (lower is better):")
+    if not ranked:
+        print("       no affinity parsed; check vina_*.log files.")
+    else:
+        for rank, (score, name) in enumerate(ranked, 1):
+            mark = "  <== best" if rank == 1 else ""
+            print(f"       {rank:>2}. {score:+.2f} kcal/mol  {name}{mark}")
+        best_score, best_name = ranked[0]
+        best_pdb = os.path.join(result_dir, f"{best_name}_docked.pdb")
+        print(f"\n       Top ligand: {best_name} ({best_score:+.2f} kcal/mol)")
+        print(f"       docked pose: {best_pdb}")
+
     save_state(docking_dir=result_dir, protein_name=cfg.PROTEIN_NAME,
                protein_chains=chains)
     print(f"\n[OK] Docking finished! Check {result_dir}/scores.csv and xxx_docked.pdb")

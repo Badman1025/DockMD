@@ -19,7 +19,7 @@ DockMD/
 │   ├── report_data.py   Deterministic statistics + single-file HTML report
 │   └── interpret.py     Optional LLM interpretation with numeric verification
 ├── steps/
-│   ├── s0_info.py       Structure inspection: chains, ligand, pocket assignment
+│   ├── s0_info.py       Structure inspection: chains and functional-chain suggestion
 │   ├── s1_docking.py    AutoDock Vina docking (PyMOL, Open Babel, Vina)
 │   ├── s2_prep.py       MD system preparation (PDBFixer, pdb2gmx, acpype)
 │   ├── s3_equil.py      Ion addition + EM + NVT + NPT equilibration
@@ -123,7 +123,7 @@ Edit `config.py`:
 Run all commands from the `DockMD/` directory.
 
 ```
-python pipeline.py info             Inspect chains, ligand and pocket assignment
+python pipeline.py info             Inspect chains + ligand sizes; suggest chains/BOX_SIZE
 python pipeline.py docking          Step 1: docking
 python pipeline.py prep             Step 2: MD system preparation
 python pipeline.py equil            Step 3: ions + EM + NVT + NPT
@@ -158,36 +158,36 @@ untouched. If `md.gro` already exists, the step is skipped; delete the `md.*`
 files before rerunning at a different length, or keep `md.cpt` to extend the  
 same run with a larger `--ns`.
 
-## Chain and Pocket Inspection
+## Chain Inspection
 
-Replacing the protein means deciding two things before docking: which chain IDs  
-belong in `PROTEIN_CHAINS`, and where the box centre should be. `pipeline.py  
-info` answers both from the structure itself, without any prior knowledge of  
-the system.
+Before docking there are two values to fill in `config.py`: `PROTEIN_CHAINS`  
+(which chains form the receptor) and `BOX_SIZE` (how big the search box is).  
+`pipeline.py info` answers both from the raw inputs — the chain IDs from the  
+protein structure, the box edge from the ligand files — with no prior knowledge  
+of the system. It does **not** select a ligand: it only measures ligand sizes to  
+size the box, and `docking` still screens every `*.sdf` in `1.Raw_data`. The  
+best-scoring ligand is reported **after** docking (see below), since it cannot  
+be known beforehand which one will win.
 
-Standard workflow — first point `config.py` at the new files:
-
-```python
-PROTEIN_PDB  = "other-protein.pdb"
-LIGAND_NAME  = "other-ligand"
-```
-
-then run the inspection and update the config from its output:
+Standard workflow — first point `config.py` at the new files, then run:
 
 ```
 python pipeline.py info
 ```
 
-The report suggests a ready-to-paste `PROTEIN_CHAINS`, `FIXED_CENTER` and  
-`BOX_SIZE` block; copy it back into `config.py` before running `docking`.
+Copy the suggested `PROTEIN_CHAINS` and `BOX_SIZE` back into `config.py` before  
+running `docking`. `FIXED_CENTER` stays in `config.py`: leave it unset to let  
+docking auto-detect the pocket centre (cocrystal HETATM centroid, or whole-protein  
+centroid for blind docking), or set it manually to a known binding site.
 
-Alternatively, inspect a candidate structure without touching `config.py`:
+To inspect a candidate structure without touching `config.py`:
 
 ```
-python pipeline.py info --pdb 2.Raw_data/other-protein.pdb --ligand 2.Raw_data/other-ligand.sdf
+python pipeline.py info --pdb 2.Raw_data/other-protein.pdb
 ```
 
-It prints, in order:
+The report is split by a separator line into a **PDB section** and an **SDF  
+section**, printed in this order:
 
 1. structure summary (atom count, chain IDs, HETATM groups, hydrogens present);
 2. per-chain inventory (residue count, heavy atoms, residue numbering range with  
@@ -195,26 +195,29 @@ It prints, in order:
    `2.Result/<structure>_chain_inventory.csv` with columns  
    `chain, residues, heavy_atoms, hydrogens, first_residue, last_residue,  
    sequence`;
-3. ligand source, heavy-atom composition, centroid and bounding-box extent  
-   (ligand is `--ligand`, else `--ligand-chain`, else `LIGAND_NAME.sdf`, else  
-   the largest non-water HETATM group; a sibling `.sdf`/`.mol2` is used when  
-   `--pdb` points elsewhere). `--ligand-chain C` treats a polymer chain as the  
-   ligand, which covers peptide inhibitors and protein partners;
-4. per-chain pocket assignment: minimum distance to the ligand, number of  
-   contacting heavy atoms, and the contacting residues in distance order;
-5. pairwise chain interfaces with the minimum inter-chain distance;
-6. disulfides, marked `intra` or `INTER`, plus the count of unpaired cysteines;
-7. a ready-to-paste `PROTEIN_CHAINS`, `FIXED_CENTER` and `BOX_SIZE` block, with  
-   a note when the values differ from `config.py`;
-8. warnings covering blind-docking fallbacks, interface-spanning sites,  
-   disulfide-linked chains that cannot be dropped, blank chain IDs, and  
-   non-standard residues.
+3. pairwise chain interfaces with the minimum inter-chain distance;
+4. disulfides, marked `intra` or `INTER`, plus the count of unpaired cysteines;
+5. — separator — a per-ligand table from `1.Raw_data/*.sdf` (heavy-atom count and  
+   molecular diameter, the largest heavy-atom-to-heavy-atom distance), followed  
+   by a suggested `BOX_SIZE` = largest diameter + 8 A margin, rounded up to an  
+   even number (floor 16 A). This sizes the box only; it never ranks or selects  
+   a ligand;
+6. ready-to-paste `PROTEIN_CHAINS` (from the structure alone) and `BOX_SIZE`  
+   (from the SDF diameters), with notes when either differs from `config.py`;
+7. warnings covering disulfide-linked chains that cannot be dropped, peptide-like  
+   chains omitted from the receptor, blank chain IDs, non-standard residues, and  
+   unreadable SDF records.
 
-Decision rules the output supports: keep every chain that contacts the ligand;  
-keep a chain that is disulfide-linked to a kept chain even when it does not  
-touch the ligand; drop peptides, ions and copies far from the site. The command  
-does not touch `state.json`; its only output file is the chain-inventory CSV  
-above.
+Chain-selection rules (structure-based, ligand-independent): keep all full-length  
+polymer chains; keep a short chain only if it is disulfide-linked to a kept chain  
+(otherwise it is a peptide ligand/modifier and is omitted); for split or symmetric  
+assemblies all full-length chains are kept so a copy hosting an independent site  
+is not silently dropped. `info` does not touch `state.json`; its only output file  
+is the chain-inventory CSV above.
+
+After `docking`, the ligands are ranked by Vina mode-1 affinity (lower is better)  
+in the console output, with the top-scoring ligand and its `_docked.pdb` pose  
+highlighted. The full per-ligand table is saved in the run's `scores.csv`.
 
 ## Outputs
 
@@ -363,6 +366,54 @@ does the step skip itself.
 
 On native Windows there is no `nohup`; use WSL2 for long MD runs, or run the  
 command in a terminal session you keep open.
+
+## CPU / Thread Usage
+
+Two mechanisms control how much CPU the workflow uses; both matter mainly on
+shared servers.
+
+`VINA_CPU` in `config.py` affects **docking only**. It is written into Vina's
+`cpu` field, where `0` means "auto-detect and use all available cores" — not
+"no CPU" and not "one core". Docking is short-lived, so this rarely needs
+changing. Vina's parallelism is bounded by `EXHAUSTIVENESS` (8 by default):
+with 8 independent searches, cores beyond 8 bring little speedup, so
+`VINA_CPU = 8` and `VINA_CPU = 0` are nearly equivalent on many-core machines.
+This value is never passed to GROMACS: all `mdrun` steps (EM/NVT/NPT/MD) use
+GROMACS's own default of auto-detecting every core, which is ideal on a
+dedicated machine but can monopolise a shared one.
+
+For a shared server, limit a run from the command line without editing any
+file. Pin the process — and every child process, including `mdrun` — to 8
+cores with `taskset`:
+
+```
+taskset -c 0-7 python pipeline.py equil
+taskset -c 0-7 python pipeline.py md
+```
+
+`taskset -c 0-7` restricts the command to logical cores 0-7 (core numbers start
+at 0; check the total with `nproc` and keep the range within it). GROMACS then
+sees only those cores and starts that many threads automatically. The prefix
+works on any pipeline command, so apply the same one to `equil` and `md`.
+
+To also avoid hogging the machine, lower the scheduling priority with `nice`:
+
+```
+nice -n 19 taskset -c 0-7 python pipeline.py equil
+nice -n 19 taskset -c 0-7 python pipeline.py md
+```
+
+`nice -n 19` does not cap the core count; it sets the lowest priority, so the
+job still uses all 8 assigned cores when the machine is idle but yields to
+other users when the CPU is contended. Combine with `nohup` for a detached,
+limited run:
+
+```
+nohup nice -n 19 taskset -c 0-7 python -u pipeline.py md > md_pipeline.log 2>&1 &
+```
+
+On a dedicated machine, drop the `nice`/`taskset` prefixes entirely and let
+each step use every core for maximum speed.
 
 ## Resume Behavior
 
