@@ -19,16 +19,16 @@ else:
         "acpype": "acpype",
     }
 
-PROTEIN_PDB     = "1bcu-protein.pdb"
-PROTEIN_NAME    = "1bcu-protein"
-PROTEIN_CHAINS  = "HL"
-BOX_SIZE        = 20
+PROTEIN_PDB     = "3O96-AKT1.pdb"
+PROTEIN_NAME    = "AKT1"
+PROTEIN_CHAINS  = "A"
+BOX_SIZE        = 38
 EXHAUSTIVENESS  = 8
 VINA_SEED       = 42
 VINA_CPU        = 0
-FIXED_CENTER    = (9.558, 20.381, 50.273)
+FIXED_CENTER    = None
 
-LIGAND_NAME = "1bcu-ligand"
+LIGAND_NAME = "MOL000449"
 
 RAW_DATA_DIR = "1.Raw_data"
 RESULT_DIR   = "2.Result"
