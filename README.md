@@ -185,7 +185,7 @@ centroid for blind docking), or set it manually to a known binding site.
 To inspect a candidate structure without touching `config.py`:
 
 ```
-python pipeline.py info --pdb 2.Raw_data/other-protein.pdb
+python pipeline.py info --pdb 1.Raw_data/other-protein.pdb
 ```
 
 The report is split by a separator line into a **PDB section** and an **SDF  
