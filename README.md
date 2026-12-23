@@ -160,6 +160,8 @@ same run with a larger `--ns`.
 
 ## Chain Inspection
 
+Protein structures were obtained from the [RCSB PDB](https://www.rcsb.org/) or the [AlphaFold DB](https://alphafold.ebi.ac.uk/).
+
 Before docking there are two values to fill in `config.py`: `PROTEIN_CHAINS`  
 (which chains form the receptor) and `BOX_SIZE` (how big the search box is).  
 `pipeline.py info` answers both from the raw inputs — the chain IDs from the  
