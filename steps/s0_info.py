@@ -25,6 +25,8 @@ PEPTIDE_MAX_RES = 30
 PEPTIDE_RATIO = 0.30
 BOX_MARGIN = 8.0   # extra box edge over the largest ligand diameter (A)
 BOX_MIN = 16       # lower bound for the suggested box edge (A)
+LIGAND_STANDARD_MAX = 20.0  # diameter (A) at/below which a ligand is a standard small molecule
+LIGAND_LARGE_MAX = 28.0     # diameter (A) at/below which a ligand is large (macrocycle/peptide-like)
 
 
 def _element_from_pdb_name(name, is_het):
@@ -295,6 +297,20 @@ def ligand_sizes(raw_dir):
     return rows
 
 
+def classify_ligand(diameter):
+    """Bucket a ligand by its heavy-atom diameter (A).
+
+    Size-only and system-independent: 'standard' up to LIGAND_STANDARD_MAX,
+    'large' up to LIGAND_LARGE_MAX, 'outlier' beyond. Informational only -
+    it never selects, ranks or drops a ligand.
+    """
+    if diameter <= LIGAND_STANDARD_MAX:
+        return "standard"
+    if diameter <= LIGAND_LARGE_MAX:
+        return "large"
+    return "outlier"
+
+
 def suggest_functional_chains(order, inventory, bonds):
     """Recommend the functional polymer-chain set from structure alone.
 
@@ -448,21 +464,41 @@ def main(pdb_path=None):
         suggested_box = None
     else:
         print("\n[4] Ligand sizes (from *.sdf)")
-        print("    ligand                 heavy  diameter (A)")
-        valid_d = []
+        print("    ligand                 heavy  diameter (A)  class")
+        valid = []
         for name, n_heavy, dia, note in lig_rows:
-            shown = f"{dia:.1f}" if not note else "n/a"
-            print(f"    {name:<22} {n_heavy:>5}  {shown:>10}")
             if note:
+                print(f"    {name:<22} {n_heavy:>5}  {'n/a':>10}  -")
                 error_notes.append(f"{name}: {note}")
-            else:
-                valid_d.append(dia)
-        if valid_d:
-            diameter = max(valid_d)
+                continue
+            cls = classify_ligand(dia)
+            flag = " *" if cls == "outlier" else ""
+            print(f"    {name:<22} {n_heavy:>5}  {dia:>10.1f}  {cls}{flag}")
+            valid.append((dia, cls))
+        if valid:
+            diameters = sorted(d for d, _ in valid)
+            n = len(diameters)
+            median = (diameters[n // 2] if n % 2
+                      else (diameters[n // 2 - 1] + diameters[n // 2]) / 2.0)
+            counts = {k: sum(1 for _, c in valid if c == k)
+                      for k in ("standard", "large", "outlier")}
+            print("    class summary: " + " | ".join(
+                f"{k} {counts[k]}" for k in ("standard", "large", "outlier")))
+            print(f"    median diameter: {median:.1f} A"
+                  + (f" (largest is {diameters[-1] / median:.1f}x the median)"
+                     if median > 0 else ""))
+            diameter = diameters[-1]
             suggested_box = max(BOX_MIN, int(math.ceil((diameter + BOX_MARGIN) / 2.0) * 2))
             print(f"    largest diameter: {diameter:.1f} A")
             print(f"    suggested BOX_SIZE = {suggested_box} A "
-                  f"(largest diameter + {BOX_MARGIN:.0f} A margin, rounded up)")
+                  f"(largest diameter + {BOX_MARGIN:.0f} A margin, rounded up, all ligands)")
+            std = [d for d, c in valid if c == "standard"]
+            if std and len(std) < len(valid):
+                std_box = max(BOX_MIN, int(math.ceil((max(std) + BOX_MARGIN) / 2.0) * 2))
+                print(f"    if large/outlier omitted ({len(std)} ligands): "
+                      f"BOX_SIZE = {std_box} A")
+            print(f"    * = outlier (> {LIGAND_LARGE_MAX:.0f} A); class is informational "
+                  "only, no ligand is selected or dropped.")
         else:
             suggested_box = None
             print("    no readable ligand; BOX_SIZE must be set manually")

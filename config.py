@@ -19,16 +19,16 @@ else:
         "acpype": "acpype",
     }
 
-PROTEIN_PDB     = "3O96-AKT1.pdb"
-PROTEIN_NAME    = "AKT1"
-PROTEIN_CHAINS  = "A"
-BOX_SIZE        = 38
+PROTEIN_PDB     = "8S16-KIT.pdb"
+PROTEIN_NAME    = "KIT"
+PROTEIN_CHAINS  = "ABCD"
+BOX_SIZE        = 28
 EXHAUSTIVENESS  = 8
 VINA_SEED       = 42
 VINA_CPU        = 0
 FIXED_CENTER    = None
 
-LIGAND_NAME = "MOL000449"
+LIGAND_NAME = "MOL000125"
 
 RAW_DATA_DIR = "1.Raw_data"
 RESULT_DIR   = "2.Result"
