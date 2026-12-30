@@ -36,18 +36,36 @@ directory, protein/ligand names). A step whose output already exists is skipped
 
 ## Installation
 
+Two environment files are shipped; pick the one matching your machine (both
+pin the full environment — Python, GROMACS, AutoDock Vina, PyMOL, Open Babel,
+OpenMM/PDBFixer, acpype and plotting packages — so nothing else needs to be
+installed manually):
+
 ```
+# CPU / default (GROMACS is the OpenCL build)
 conda env create -f environment.yml
 conda activate DockMD
+
+# NVIDIA GPU (GROMACS is the CUDA build; ~2-4 GB extra for the CUDA runtime)
+conda env create -f environment_GPU.yml
+conda activate DockMD-GPU
 ```
 
-`environment.yml` pins the full environment (Python, GROMACS, AutoDock Vina,
-PyMOL, Open Babel, OpenMM/PDBFixer, acpype and plotting packages); install
-nothing else manually.
+The two files differ only in the environment name and the GROMACS package
+(`gromacs=2025.4` vs `gromacs=2025.4=nompi_cuda_*` + `cuda-version=12.9`), so
+the two environments can coexist and neither replaces the other. With the GPU
+environment, `mdrun` uses the GPU automatically — no code or `config.py`
+change. The OpenCL build in `environment.yml` cannot run on NVIDIA Volta or
+newer GPUs (`status: incompatible` in `md.log`, falling back to CPU), so use
+`environment_GPU.yml` on an NVIDIA machine. Both files target **Linux / WSL2**
+(Linux-specific conda packages).
 
-`environment.yml` targets **Linux / WSL2** (it contains Linux-specific conda
-packages). On native Windows, create your own conda environment, install the
-tools separately and point to them via `config.py` -> `TOOLS` (put `gmx.exe`
+To add CUDA support to an existing `DockMD` environment instead of recreating
+it: `conda install -c conda-forge "gromacs=2025.4=nompi_cuda_*"`. To roll back:
+`conda install -c conda-forge "gromacs=2025.4=nompi_h26635d9_100"`.
+
+On native Windows (no conda GROMACS), create your own conda environment, install
+the tools separately and point to them via `config.py` -> `TOOLS` (put `gmx.exe`
 on PATH or give its absolute path). WSL2 is recommended for long MD.
 
 ## Input Files
@@ -205,7 +223,7 @@ requires human review; the report never edits mdp parameters.
 Production MD takes hours to days. On Linux/WSL2:
 
 ```
-cd DockMD && conda activate DockMD
+cd DockMD && conda activate DockMD     # or: conda activate DockMD-GPU (NVIDIA GPU)
 nohup nice -n 19 taskset -c 0-7 python -u pipeline.py md > md_pipeline.log 2>&1 &
 tail -f md_pipeline.log
 ```
@@ -231,11 +249,15 @@ Two controls matter mainly on shared servers:
 - **`nice -n 19 taskset -c 0-7 python pipeline.py md`** adds the lowest
   scheduling priority: uses the 8 cores when idle, yields under contention.
 - On a dedicated machine, drop both prefixes and use every core.
+- With the `DockMD-GPU` environment (CUDA build), `taskset` / `nice` still
+  apply to CPU threads only; GPU selection is separate (`CUDA_VISIBLE_DEVICES`,
+  on by default via GROMACS auto mode).
 
 ## Resume Behavior
 
-- `equil`: skips ion addition if `complex_ions.gro` exists (delete it and
-  `ions.tpr`, restore `topol.top`, to redo).
+- `equil`: skips ion addition if `complex_ions.gro` exists. To redo it, delete
+  `complex_ions.gro` and `ions.tpr`, then rerun `prep` (rebuilds `topol.top`)
+  and `equil`.
 - `md`: skips if `md.gro` exists; with `md.cpt` present it resumes with
   `mdrun -cpi md.cpt`.
 - `prep`: reads the docking directory from `state.json`; if absent, falls back

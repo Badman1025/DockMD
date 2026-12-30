@@ -1,0 +1,9 @@
+{
+  "docking_dir": "/data/zhangyu/orgline_env/MD/DockMD/2.Result/Docking_Results/20261223_105315",
+  "protein_name": "BCL2",
+  "protein_chains": "A",
+  "updated_at": "2026-12-23T11:15:39",
+  "md_dir": "/data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849",
+  "ligand_name": "MOL009849",
+  "lig_resname": "LIG"
+}

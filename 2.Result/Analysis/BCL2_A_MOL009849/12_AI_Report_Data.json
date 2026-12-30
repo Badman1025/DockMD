@@ -1,0 +1,277 @@
+{
+  "generated_at": "2026-12-28T10:59:48",
+  "system": "BCL2_A_MOL009849",
+  "md_dir": "/data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849",
+  "analysis_dir": "/data/zhangyu/orgline_env/MD/DockMD/2.Result/Analysis/BCL2_A_MOL009849",
+  "levels": {
+    "npt": {
+      "rmsd": {
+        "unit": "Angstrom",
+        "time_unit": "ns",
+        "frames": 1001,
+        "time_span_ns": 1.0,
+        "short_track": true,
+        "initial_mean": 1.607,
+        "late_mean": 3.542,
+        "late_std": 0.164,
+        "late_window_ns": [
+          0.8,
+          1.0
+        ],
+        "max": 3.905,
+        "max_time_ns": 1.0,
+        "tail_slope_A_per_ns": 0.8226,
+        "trend_class": "evident_drift"
+      },
+      "gyrate": {
+        "unit": "nm",
+        "frames": 1001,
+        "early_mean": 1.685,
+        "late_mean": 1.663,
+        "late_std": 0.008,
+        "change_percent": -1.32
+      },
+      "rmsf": {
+        "unit": "Angstrom",
+        "n_residues": 164,
+        "mean": 1.506,
+        "std": 0.879,
+        "max": 6.271,
+        "top_flexible_residues": [
+          {
+            "residue": 164,
+            "rmsf_A": 6.27
+          },
+          {
+            "residue": 4,
+            "rmsf_A": 4.7
+          },
+          {
+            "residue": 163,
+            "rmsf_A": 4.34
+          },
+          {
+            "residue": 1,
+            "rmsf_A": 4.02
+          },
+          {
+            "residue": 36,
+            "rmsf_A": 3.82
+          },
+          {
+            "residue": 40,
+            "rmsf_A": 3.78
+          },
+          {
+            "residue": 43,
+            "rmsf_A": 3.56
+          },
+          {
+            "residue": 5,
+            "rmsf_A": 3.51
+          }
+        ],
+        "n_above_mean_plus_2sd": 12,
+        "note": "residue numbers are GROMACS selection indices and may be offset from PDB numbering"
+      },
+      "hbnum": {
+        "unit": "count",
+        "time_unit": "ns",
+        "frames": 1001,
+        "time_span_ns": 1.0,
+        "mean": 0.08,
+        "max": 2,
+        "fraction_frames_with_at_least_one": 0.0779
+      },
+      "fel": {
+        "unit": "kJ/mol",
+        "frames": 1001,
+        "pc1_range": [
+          -11.959,
+          6.926
+        ],
+        "pc2_range": [
+          -6.982,
+          6.244
+        ],
+        "min_basin_pc1": 5.604,
+        "min_basin_pc2": 5.319,
+        "min_G": 0.857,
+        "n_basins_below_2kJ": 9,
+        "largest_basin_bin_counts": [
+          16,
+          10,
+          7
+        ],
+        "largest_basin_frame_fraction": 0.0374
+      }
+    },
+    "md": {
+      "rmsd": {
+        "unit": "Angstrom",
+        "time_unit": "ns",
+        "frames": 50001,
+        "time_span_ns": 100.0,
+        "short_track": false,
+        "initial_mean": 2.403,
+        "late_mean": 4.304,
+        "late_std": 0.144,
+        "late_window_ns": [
+          80.0,
+          100.0
+        ],
+        "max": 4.82,
+        "max_time_ns": 68.64,
+        "tail_slope_A_per_ns": 0.0063,
+        "trend_class": "plateau"
+      },
+      "gyrate": {
+        "unit": "nm",
+        "frames": 50001,
+        "early_mean": 1.622,
+        "late_mean": 1.591,
+        "late_std": 0.009,
+        "change_percent": -1.91
+      },
+      "rmsf": {
+        "unit": "Angstrom",
+        "n_residues": 164,
+        "mean": 1.809,
+        "std": 0.898,
+        "max": 7.493,
+        "top_flexible_residues": [
+          {
+            "residue": 164,
+            "rmsf_A": 7.49
+          },
+          {
+            "residue": 163,
+            "rmsf_A": 5.87
+          },
+          {
+            "residue": 66,
+            "rmsf_A": 4.96
+          },
+          {
+            "residue": 67,
+            "rmsf_A": 4.88
+          },
+          {
+            "residue": 162,
+            "rmsf_A": 3.79
+          },
+          {
+            "residue": 4,
+            "rmsf_A": 3.38
+          },
+          {
+            "residue": 2,
+            "rmsf_A": 3.25
+          },
+          {
+            "residue": 81,
+            "rmsf_A": 3.18
+          }
+        ],
+        "n_above_mean_plus_2sd": 5,
+        "note": "residue numbers are GROMACS selection indices and may be offset from PDB numbering"
+      },
+      "hbnum": {
+        "unit": "count",
+        "time_unit": "ns",
+        "frames": 50001,
+        "time_span_ns": 100.0,
+        "mean": 0.27,
+        "max": 3,
+        "fraction_frames_with_at_least_one": 0.2658
+      },
+      "fel": {
+        "unit": "kJ/mol",
+        "frames": 50001,
+        "pc1_range": [
+          -10.895,
+          9.328
+        ],
+        "pc2_range": [
+          -7.568,
+          7.208
+        ],
+        "min_basin_pc1": -6.244,
+        "min_basin_pc2": 2.332,
+        "min_G": 0.239,
+        "n_basins_below_2kJ": 5,
+        "largest_basin_bin_counts": [
+          186,
+          90,
+          20
+        ],
+        "largest_basin_frame_fraction": 0.1746
+      }
+    }
+  },
+  "qc": {
+    "em_potential": {
+      "unit": "kJ/mol",
+      "n_points": 422,
+      "first": -421766.6,
+      "last": -640900.2
+    },
+    "nvt_temperature": {
+      "unit": "K",
+      "mean": 299.951,
+      "std": 1.472,
+      "min": 295.479,
+      "max": 302.924
+    },
+    "npt_temperature": {
+      "unit": "K",
+      "mean": 300.042,
+      "std": 1.45,
+      "min": 294.776,
+      "max": 305.066
+    },
+    "npt_pressure": {
+      "unit": "bar",
+      "mean": 4.513,
+      "std": 120.474,
+      "min": -339.473,
+      "max": 355.292
+    },
+    "npt_density": {
+      "unit": "kg/m^3",
+      "mean": 1003.211,
+      "std": 2.571,
+      "min": 975.196,
+      "max": 1010.773
+    }
+  },
+  "mdp_targets": {
+    "temperature": 300.0,
+    "pressure": 1.0,
+    "source": "mdout.mdp"
+  },
+  "outputs": {
+    "present": [
+      "01_Equilibration_QC.png",
+      "02_Dynamics_Analysis.pdf",
+      "03_FEL_Plot.png",
+      "04_FEL_Plot_Advanced.png",
+      "05_FEL_3D_Advanced.png",
+      "06_FEL_3D_Interactive.html",
+      "07_md_Dynamics_Analysis.pdf",
+      "08_md_FEL_Plot.png",
+      "09_md_FEL_Plot_Advanced.png",
+      "10_md_FEL_3D_Advanced.png",
+      "11_md_FEL_3D_Interactive.html"
+    ],
+    "missing": []
+  },
+  "ai_interpretation": {
+    "model": "Qwen/Qwen3-8B",
+    "status": "degraded",
+    "dropped_sentences": 7,
+    "text_html": "<p style='margin:10px 0 4px;font-weight:600;color:#1d4ed8'>Equilibration stage (NPT)</p><ul class=\"plain\"><li>Backbone RMSD shows an &quot;evident_drift&quot; trend, increasing from an initial mean of 1.607 Å to a late mean of 3.542 Å over 1.0 ns, with a tail slope of 0.8226 Å/ns.</li><li>Per-residue RMSF indicates flexible regions, with residues 164 (6.27 Å), 4 (4.7 Å), and 163 (4.34 Å) showing the highest deviations.</li><li>Protein-ligand hydrogen bonds (hbnum) exhibit a mean of 0.08 counts and a fraction of 7.79% of frames with at least one H-bond.</li><li>Free energy landscape (FEL) reveals 9 basins below 2 kJ/mol, with the largest basin occupying 3.74% of frames.</li></ul><p style='margin:10px 0 4px;font-weight:600;color:#1d4ed8'>Production stage</p><ul class=\"plain\"><li>Backbone RMSD stabilizes in a &quot;plateau&quot; trend, with a late mean of 4.304 Å and a tail slope of 0.0063 Å/ns over 100.0 ns.</li><li>Radius of gyration (Rg) decreases by 1.91% from 1.622 nm to 1.591 nm, with a late standard deviation of 0.009 nm.</li><li>Per-residue RMSF shows increased flexibility compared to NPT, with residues 164 (7.493 Å), 163 (5.87 Å), and 66 (4.96 Å) as top contributors.</li></ul><p style='margin:10px 0 4px;font-weight:600;color:#1d4ed8'>Cross-stage comparison</p><ul class=\"plain\"><li>NPT RMSD drifts upward, while MD RMSD remains in a &quot;plateau&quot; state, suggesting distinct structural behaviors between equilibration and production stages.</li></ul><p style='margin:10px 0 4px;font-weight:600;color:#1d4ed8'>Summary and caveats</p><ul class=\"plain\"><li>Equilibration (NPT) and production (MD) stages exhibit divergent RMSD trends, Rg changes, and FEL basin distributions.</li><li>Residue numbering is based on GROMACS selection indices, which may differ from PDB numbering by an offset.</li><li>QC metrics show acceptable temperature stability (NPT: 294.776–305.066 K; MD: 295.479–302.924 K) but NPT pressure (−339.473 to 355.292 bar) and density (975.196–1010.773 kg/m³) exhibit high variability, potentially impacting equilibration convergence.</li></ul>",
+    "error": "",
+    "key_source": "env DASHSCOPE_API_KEY"
+  }
+}

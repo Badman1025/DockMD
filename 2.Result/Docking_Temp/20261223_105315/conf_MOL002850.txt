@@ -1,0 +1,12 @@
+receptor = /data/zhangyu/orgline_env/MD/DockMD/2.Result/Docking_Temp/20261223_105315/rec.pdbqt
+ligand = /data/zhangyu/orgline_env/MD/DockMD/2.Result/Docking_Temp/20261223_105315/MOL002850.pdbqt
+center_x = 3.828
+center_y = 8.385
+center_z = 3.838
+size_x = 28
+size_y = 28
+size_z = 28
+out = /data/zhangyu/orgline_env/MD/DockMD/2.Result/Docking_Results/20261223_105315/MOL002850_docked.pdbqt
+exhaustiveness = 8
+seed = 42
+cpu = 0
