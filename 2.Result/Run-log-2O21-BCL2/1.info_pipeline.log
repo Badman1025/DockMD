@@ -1,0 +1,55 @@
+
+[0] Structure: 2O21-BCL2.pdb
+    atoms 2689 | polymer chains 1 (A) | HETATM groups 1 (1 non-water)
+    hydrogens present: 1291 (pdb2gmx -ignh rebuilds them)
+
+[1] Chain inventory
+    chain  residues  heavy  range      sequence
+    A           164   1350  1-204      HAGRTGYDNREIVMKYIHYKLSQRGYEWDAGDDVEENRTEAPE...
+    saved: 2.Result/2O21-BCL2_chain_inventory.csv
+
+[2] Chain interfaces (heavy-atom cutoff 4.5 A)
+    single polymer chain, no interface
+
+[3] Disulfides (SG-SG cutoff 2.5 A)
+    none detected
+    cysteines without SG partner: 1
+
+==========================================================================
+  SDF ligand inspection (box-size guidance only; no ligand is selected)
+==========================================================================
+
+[4] Ligand sizes (from *.sdf)
+    ligand                 heavy  diameter (A)  class
+    MOL000125                 10         5.0  standard
+    MOL000131                 20        12.4  standard
+    MOL000433                 32        18.2  standard
+    MOL000492                 21        10.7  standard
+    MOL000675                 20        12.8  standard
+    MOL002092                 15         7.2  standard
+    MOL002850                 16         7.3  standard
+    MOL002972                 15        10.3  standard
+    MOL003846                 22        11.6  standard
+    MOL009834                 27        14.8  standard
+    MOL009845                 15        16.0  standard
+    MOL009847                 23        11.8  standard
+    MOL009849                 26        13.6  standard
+    class summary: standard 13 | large 0 | outlier 0
+    median diameter: 11.8 A (largest is 1.5x the median)
+    largest diameter: 18.2 A
+    suggested BOX_SIZE = 28 A (largest diameter + 8 A margin, rounded up, all ligands)
+    * = outlier (> 28 A); class is informational only, no ligand is selected or dropped.
+
+[5] Suggested config
+    PROTEIN_CHAINS  = "A"
+    BOX_SIZE        = 28
+    FIXED_CENTER is set in config.py; with FIXED_CENTER
+    unset, docking auto-detects the pocket centre from the cocrystal
+    HETATM group (or falls back to the whole-protein centroid).
+    The chains above are derived from the structure alone; the sizes
+    only size the box - docking screens every *.sdf in 1.Raw_data.
+
+[6] Warnings
+    none
+
+[OK] Inspection finished (chain inventory saved as CSV in 2.Result). Update PROTEIN_CHAINS / BOX_SIZE in config.py, then run: python pipeline.py docking

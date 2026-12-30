@@ -36,10 +36,7 @@ directory, protein/ligand names). A step whose output already exists is skipped
 
 ## Installation
 
-Two environment files are shipped; pick the one matching your machine (both
-pin the full environment — Python, GROMACS, AutoDock Vina, PyMOL, Open Babel,
-OpenMM/PDBFixer, acpype and plotting packages — so nothing else needs to be
-installed manually):
+Two self-contained conda environments are shipped; pick the one matching your machine:
 
 ```
 # CPU / default (GROMACS is the OpenCL build)
@@ -50,15 +47,6 @@ conda activate DockMD
 conda env create -f environment_GPU.yml
 conda activate DockMD-GPU
 ```
-
-The two files differ only in the environment name and the GROMACS package
-(`gromacs=2025.4` vs `gromacs=2025.4=nompi_cuda_*` + `cuda-version=12.9`), so
-the two environments can coexist and neither replaces the other. With the GPU
-environment, `mdrun` uses the GPU automatically — no code or `config.py`
-change. The OpenCL build in `environment.yml` cannot run on NVIDIA Volta or
-newer GPUs (`status: incompatible` in `md.log`, falling back to CPU), so use
-`environment_GPU.yml` on an NVIDIA machine. Both files target **Linux / WSL2**
-(Linux-specific conda packages).
 
 To add CUDA support to an existing `DockMD` environment instead of recreating
 it: `conda install -c conda-forge "gromacs=2025.4=nompi_cuda_*"`. To roll back:
@@ -88,7 +76,8 @@ In `config.py`:
 - `PROTEIN_CHAINS` — receptor chains to keep; the MD working directory is named
   `<PROTEIN>_<CHAINS>_<LIGAND>`
 - docking: `BOX_SIZE`, `EXHAUSTIVENESS`, `VINA_SEED`, `VINA_CPU`,
-  `FIXED_CENTER` (a `(x, y, z)` tuple overrides auto pocket detection)
+  `FIXED_CENTER` (`None` by default = auto pocket detection; optionally set a
+  numeric tuple `(x, y, z)`, e.g. `(12.3, -4.5, 6.7)`, for a known site)
 - `TOOLS`: executable paths when a tool is not on PATH
 
 ## Usage
@@ -124,9 +113,9 @@ delete `md.gro` (keep `md.cpt` and the rest of `md.*`) and run with a larger
 Before docking, set `PROTEIN_PDB` / `LIGAND_NAME` in `config.py`, run
 `python pipeline.py info` (or `info --pdb <other.pdb>` to inspect a candidate
 structure without touching `config.py`), then copy the suggested
-`PROTEIN_CHAINS` and `BOX_SIZE` back into `config.py`. `FIXED_CENTER` stays in
-`config.py`: unset lets docking auto-detect the pocket centre (cocrystal HETATM
-centroid, else whole-protein centroid); set it manually for a known site.
+`PROTEIN_CHAINS` and `BOX_SIZE` back into `config.py`. `FIXED_CENTER = None`
+lets docking auto-detect the pocket centre (cocrystal HETATM centroid, else
+whole-protein centroid); set a numeric `(x, y, z)` tuple for a known site.
 
 The report is numbered `[0]`-`[6]`: PDB structure sections `[0]`-`[3]`, a
 separator line, then the SDF section `[4]` and the summary `[5]`-`[6]`:

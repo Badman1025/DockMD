@@ -1,0 +1,301 @@
+               :-) GROMACS - gmx pdb2gmx, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx pdb2gmx -f receptor_fixed.pdb -o protein.gro -p topol.top -i posre.itp -water tip3p -ff amber99sb-ildn -ignh
+
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/aminoacids.r2b
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/dna.r2b
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/rna.r2b
+All occupancies are one
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/atomtypes.atp
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/aminoacids.rtp
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/dna.rtp
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/rna.rtp
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/aminoacids.hdb
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/dna.hdb
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/rna.hdb
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/aminoacids.n.tdb
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/aminoacids.c.tdb
+Analysing hydrogen-bonding network for automated assignment of histidine
+ protonation. 266 donors and 253 acceptors were found.
+There are 288 hydrogen bonds
+Will use HISE for residue 1
+Will use HISE for residue 18
+Will use HISE for residue 51
+Will use HISE for residue 77
+Will use HISE for residue 141
+Will use HISE for residue 143
+9 out of 9 lines of specbond.dat converted successfully
+Special Atom Distance matrix:
+                    HIS1   MET14   HIS18   HIS51   MET72   HIS77  MET114
+                   NE210   SD111  NE2151  NE2418   SD599  NE2639   SD935
+   MET14   SD111   2.993
+   HIS18  NE2151   3.502   0.639
+   HIS51  NE2418   2.350   0.916   1.214
+   MET72   SD599   4.023   2.328   2.445   2.593
+   HIS77  NE2639   5.087   2.953   2.980   3.521   1.313
+  MET114   SD935   3.769   1.769   1.972   2.242   0.788   1.347
+  CYS115   SG942   3.738   1.121   1.100   1.724   1.419   1.909   0.932
+  MET123  SD1006   4.535   1.995   2.024   2.766   1.670   1.256   1.085
+  MET134  SD1093   3.000   1.160   1.494   1.401   1.282   2.205   0.878
+  HIS141 NE21159   2.555   2.475   2.939   2.331   1.811   2.868   1.810
+  HIS143 NE21177   1.491   2.006   2.583   1.674   2.632   3.622   2.329
+  MET163  SD1337   3.161   3.109   3.045   2.300   3.897   5.055   3.974
+                  CYS115  MET123  MET134  HIS141  HIS143
+                   SG942  SD1006  SD1093 NE21159 NE21177
+  MET123  SD1006   1.157
+  MET134  SD1093   0.876   1.701
+  HIS141 NE21159   2.353   2.832   1.517
+  HIS143 NE21177   2.474   3.140   1.661   1.253
+  MET163  SD1337   3.501   4.655   3.216   3.647   3.258
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/aminoacids.arn
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/dna.arn
+Opening force field file /data/zhangyu/miniconda3/envs/DockMD/share/gromacs/top/amber99sb-ildn.ff/rna.arn
+Before cleaning: 6841 pairs
+Before cleaning: 7178 dihedrals
+
+GROMACS reminds you: "That Was Pretty Cool" (Beavis)
+
+Using the Amber99sb-ildn force field in directory amber99sb-ildn.ff
+
+going to rename amber99sb-ildn.ff/aminoacids.r2b
+
+going to rename amber99sb-ildn.ff/dna.r2b
+
+going to rename amber99sb-ildn.ff/rna.r2b
+Reading receptor_fixed.pdb...
+Read '', 1350 atoms
+
+Analyzing pdb file
+Splitting chemical chains based on TER records or chain id changing.
+
+There are 1 chains and 0 blocks of water and 164 residues with 1350 atoms
+
+  chain  #res #atoms
+
+  1 'A'   164   1350  
+
+All occupancies are one
+
+Reading residue database... (Amber99sb-ildn)
+
+Processing chain 1 'A' (1350 atoms, 164 residues)
+
+Identified residue HIS1 as a starting terminus.
+
+Identified residue ARG164 as a ending terminus.
+
+Checking for duplicate atoms....
+
+Generating any missing hydrogen atoms and/or adding termini.
+
+Now there are 164 residues with 2611 atoms
+
+Making bonds...
+
+Number of bonds was 2647, now 2646
+
+Generating angles, dihedrals and pairs...
+
+Making cmap torsions...
+
+There are 7178 dihedrals,  595 impropers, 4720 angles
+          6778 pairs,     2646 bonds and     0 virtual sites
+
+Total mass 19122.398 a.m.u.
+
+Total charge -9.000 e
+
+Writing topology
+
+Writing coordinate file...
+
+		--------- PLEASE NOTE ------------
+
+You have successfully generated a topology from: receptor_fixed.pdb.
+
+The Amber99sb-ildn force field and the tip3p water model are used.
+
+		--------- ETON ESAELP ------------
+1 molecule converted
+1 molecule converted
+============================================================================
+| ACPYPE: AnteChamber PYthon Parser interfacE v. 2026.10.15 (c) 2026 AWSdS |
+============================================================================
+==> ... charge set to 0
+==> Executing Antechamber...
+==> * Antechamber OK *
+==> * Parmchk OK *
+==> Executing Tleap...
+==> * Tleap OK *
+==> Removing temporary files...
+==> Using OpenBabel v.3.1.0
+
+==> Writing NEW PDB file
+
+==> Writing CNS/XPLOR files
+
+==> Writing GROMACS files
+
+==> Disambiguating lower and uppercase atomtypes in GMX top file, even if identical.
+
+==> Writing GMX dihedrals for GMX 4.5 and higher.
+
+WARNING: No CHARMM files: they need 'charmmgen', which modern AmberTools dropped and this installation does not have. Run 'acpype --fetch-charmmgen' to download it, or use the pip wheel or the Docker image, which bundle it.
+==> Writing pickle file MOL009849.pkl
+==> Removing temporary files...
+Total time of execution: 1m 3s
+               :-) GROMACS - gmx editconf, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx editconf -f complex_initial.gro -o complex_box.gro -bt cubic -d 1.0 -c
+
+
+GROMACS reminds you: "All Work and No Play Makes Jack a Dull Boy" (The Shining)
+
+Note that major changes are planned in future for editconf, to improve usability and utility.
+Read 2655 atoms
+Volume: 107.748 nm^3, corresponds to roughly 48400 electrons
+No velocities found
+    system size :  4.203  4.910  5.221 (nm)
+    diameter    :  5.520               (nm)
+    center      : -0.301  0.380 -0.507 (nm)
+    box vectors :  4.203  4.910  5.221 (nm)
+    box angles  :  90.00  90.00  90.00 (degrees)
+    box volume  : 107.75               (nm^3)
+    shift       :  4.061  3.380  4.267 (nm)
+new center      :  3.760  3.760  3.760 (nm)
+new box vectors :  7.520  7.520  7.520 (nm)
+new box angles  :  90.00  90.00  90.00 (degrees)
+new box volume  : 425.24               (nm^3)
+               :-) GROMACS - gmx solvate, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx solvate -cp complex_box.gro -cs spc216.gro -o complex_solv.gro -p topol.top
+
+Reading solute configuration
+Reading solvent configuration
+
+Initialising inter-atomic distances...
+
+WARNING: Masses and atomic (Van der Waals) radii will be guessed
+         based on residue and atom names, since they could not be
+         definitively assigned from the information in your input
+         files. These guessed numbers might deviate from the mass
+         and radius of the atom type. Please check the output
+         files if necessary. Note, that this functionality may
+         be removed in a future GROMACS version. Please, consider
+         using another file format for your input.
+
+NOTE: From version 5.0 gmx solvate uses the Van der Waals radii
+from the source below. This means the results may be different
+compared to previous GROMACS versions.
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+A. Bondi
+van der Waals Volumes and Radii
+J. Phys. Chem. (1964)
+DOI: 10.1021/j100785a001
+-------- -------- --- Thank You --- -------- --------
+
+Generating solvent configuration
+Will generate new solvent configuration of 5x5x5 boxes
+Solvent box contains 48105 atoms in 16035 residues
+Removed 7317 solvent atoms due to solvent-solvent overlap
+Removed 2595 solvent atoms due to solute-solvent overlap
+Sorting configuration
+Found 1 molecule type:
+    SOL (   3 atoms): 12731 residues
+Generated solvent containing 38193 atoms in 12731 residues
+Writing generated configuration to complex_solv.gro
+
+Output configuration contains 40848 atoms in 12896 residues
+Volume                 :     425.242 (nm^3)
+Density                :     976.581 (g/l)
+Number of solvent molecules:  12731   
+
+Processing topology
+
+Back Off! I just backed up topol.top to ./#topol.top.1#
+
+GROMACS reminds you: "This Doesn't Suck, It's a Black Hole !" (K.A. Feenstra)
+
+Adding line for 12731 solvent molecules with resname (SOL) to topology file (topol.top)
+               :-) GROMACS - gmx editconf, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx editconf -f complex_solv.gro -o final_check.pdb
+
+
+GROMACS reminds you: "This Doesn't Suck, It's a Black Hole !" (K.A. Feenstra)
+
+Note that major changes are planned in future for editconf, to improve usability and utility.
+Read 40848 atoms
+Volume: 425.242 nm^3, corresponds to roughly 191300 electrons
+No velocities found
+[0] Target chains: A (1 chain(s))
+[1] Using docking result directory: /data/zhangyu/orgline_env/MD/DockMD/2.Result/Docking_Results/20261223_105315
+[2] MD working directory: /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+
+[3a] Extracting pure chains A (TER between chains, SEQRES preserved)...
+  [QC] chain A: numbering gap 48 -> 89 (40 residue(s) missing in input)
+
+[3b] Fixing missing atoms with PDBFixer ...
+
+>>> /data/zhangyu/miniconda3/envs/DockMD/bin/python /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849/_fix.py
+  [QC] backbone closure check passed
+
+[3c] gmx pdb2gmx: building protein topology ...
+
+>>> gmx pdb2gmx -f receptor_fixed.pdb -o protein.gro -p topol.top -i posre.itp -water tip3p -ff amber99sb-ildn -ignh
+
+[4] Ligand parameterization: hydrogen placement + acpype ...
+  [QC] normalized ligand residue names to LIG (26 atoms); peptide-like ligands may carry multi-residue names from obabel perception, which acpype rejects
+  [4.1] Strategy 1: obabel (delete hydrogens, then re-add) ...
+
+>>> obabel ligand.pdb -O lig_noh.mol2 -d
+
+>>> obabel lig_noh.mol2 -O lig.mol2 -h
+  [QC] ligand: 26 heavy atoms, 18 hydrogens, bond block parsed: yes
+  [QC] ligand geometry passed (obabel): 44 atoms, min non-bonded distance 1.73 A, heavy atoms unchanged
+  [QC] forced single residue LIG in lig.mol2 (44 atom lines)
+
+>>> acpype -i lig.mol2 -b MOL009849 -n 0 -a gaff2
+  Ligand molecule name: MOL009849
+  Ligand residue name: LIG
+  Stripped 10 atomtypes lines from itp
+
+[5] Concatenating protein.gro + ligand gro ...
+  [QC] warning: ligand-protein closest heavy-atom contact 0.28 A (severe overlap; inspect final_check.pdb)
+
+[6] Updating topol.top ...
+  Protein molecule entries from pdb2gmx: ['Protein_chain_A']
+
+[7] editconf: building box ...
+
+>>> gmx editconf -f complex_initial.gro -o complex_box.gro -bt cubic -d 1.0 -c
+
+[8] solvate: adding water ...
+
+>>> gmx solvate -cp complex_box.gro -cs spc216.gro -o complex_solv.gro -p topol.top
+
+[9] Generating final_check.pdb for PyMOL inspection ...
+
+>>> gmx editconf -f complex_solv.gro -o final_check.pdb
+[state] Updated /data/zhangyu/orgline_env/MD/DockMD/2.Result/state.json: md_dir=/data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849, ligand_name=MOL009849, lig_resname=LIG, protein_name=BCL2, protein_chains=A
+
+[OK] All done! MD directory: /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+
+[OK] Current step finished. Check progress: python pipeline.py status

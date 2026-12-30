@@ -1,0 +1,393 @@
+================ Analysis [md]: RMSD/Rg/RMSF/H-bonds (dynamics) ================
+
+[1/2] Running GROMACS trajectory analysis on md.xtc (ligand residue: LIG) ...
+
+>>> gmx rms -s md.tpr -f md.xtc -o md_rmsd.xvg -tu ns
+                 :-) GROMACS - gmx rms, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx rms -s md.tpr -f md.xtc -o md_rmsd.xvg -tu ns
+
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Select group for least squares fit
+Group     0 (         System) has 40678 elements
+Group     1 (        Protein) has  2611 elements
+Group     2 (      Protein-H) has  1350 elements
+Group     3 (        C-alpha) has   164 elements
+Group     4 (       Backbone) has   492 elements
+Group     5 (      MainChain) has   657 elements
+Group     6 (   MainChain+Cb) has   807 elements
+Group     7 (    MainChain+H) has   819 elements
+Group     8 (      SideChain) has  1792 elements
+Group     9 (    SideChain-H) has   693 elements
+Group    10 (    Prot-Masses) has  2611 elements
+Group    11 (    non-Protein) has 38067 elements
+Group    12 (          Other) has    44 elements
+Group    13 (            LIG) has    44 elements
+Group    14 (             NA) has    47 elements
+Group    15 (             CL) has    38 elements
+Group    16 (          Water) has 37938 elements
+Group    17 (            SOL) has 37938 elements
+Group    18 (      non-Water) has  2740 elements
+Group    19 (            Ion) has    85 elements
+Group    20 ( Water_and_ions) has 38023 elements
+Select a group: Select group for RMSD calculation
+Group     0 (         System) has 40678 elements
+Group     1 (        Protein) has  2611 elements
+Group     2 (      Protein-H) has  1350 elements
+Group     3 (        C-alpha) has   164 elements
+Group     4 (       Backbone) has   492 elements
+Group     5 (      MainChain) has   657 elements
+Group     6 (   MainChain+Cb) has   807 elements
+Group     7 (    MainChain+H) has   819 elements
+Group     8 (      SideChain) has  1792 elements
+Group     9 (    SideChain-H) has   693 elements
+Group    10 (    Prot-Masses) has  2611 elements
+Group    11 (    non-Protein) has 38067 elements
+Group    12 (          Other) has    44 elements
+Group    13 (            LIG) has    44 elements
+Group    14 (             NA) has    47 elements
+Group    15 (             CL) has    38 elements
+Group    16 (          Water) has 37938 elements
+Group    17 (            SOL) has 37938 elements
+Group    18 (      non-Water) has  2740 elements
+Group    19 (            Ion) has    85 elements
+Group    20 ( Water_and_ions) has 38023 elements
+Last frame      50000 time  100.000   
+
+GROMACS reminds you: "Science adjusts its views based on what's observed. Faith is the denial of observation so that belief can be preserved." (Tim Minchin)
+
+
+>>> gmx gyrate -s md.tpr -f md.xtc -o md_gyrate.xvg -tu ns
+                :-) GROMACS - gmx gyrate, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx gyrate -s md.tpr -f md.xtc -o md_gyrate.xvg -tu ns
+
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Last frame      50000 time  100.000   
+Analyzed 50001 frames, last time 100000.000
+
+GROMACS reminds you: "Shoot them in the back now" (The Ramones)
+
+
+>>> gmx trjconv -s md.tpr -f md.xtc -o md_center.xtc -pbc mol -center
+               :-) GROMACS - gmx trjconv, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx trjconv -s md.tpr -f md.xtc -o md_center.xtc -pbc mol -center
+
+Will write xtc: Compressed trajectory (portable xdr format): xtc
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Group     0 (         System) has 40678 elements
+Group     1 (        Protein) has  2611 elements
+Group     2 (      Protein-H) has  1350 elements
+Group     3 (        C-alpha) has   164 elements
+Group     4 (       Backbone) has   492 elements
+Group     5 (      MainChain) has   657 elements
+Group     6 (   MainChain+Cb) has   807 elements
+Group     7 (    MainChain+H) has   819 elements
+Group     8 (      SideChain) has  1792 elements
+Group     9 (    SideChain-H) has   693 elements
+Group    10 (    Prot-Masses) has  2611 elements
+Group    11 (    non-Protein) has 38067 elements
+Group    12 (          Other) has    44 elements
+Group    13 (            LIG) has    44 elements
+Group    14 (             NA) has    47 elements
+Group    15 (             CL) has    38 elements
+Group    16 (          Water) has 37938 elements
+Group    17 (            SOL) has 37938 elements
+Group    18 (      non-Water) has  2740 elements
+Group    19 (            Ion) has    85 elements
+Group    20 ( Water_and_ions) has 38023 elements
+Select a group: Group     0 (         System) has 40678 elements
+Group     1 (        Protein) has  2611 elements
+Group     2 (      Protein-H) has  1350 elements
+Group     3 (        C-alpha) has   164 elements
+Group     4 (       Backbone) has   492 elements
+Group     5 (      MainChain) has   657 elements
+Group     6 (   MainChain+Cb) has   807 elements
+Group     7 (    MainChain+H) has   819 elements
+Group     8 (      SideChain) has  1792 elements
+Group     9 (    SideChain-H) has   693 elements
+Group    10 (    Prot-Masses) has  2611 elements
+Group    11 (    non-Protein) has 38067 elements
+Group    12 (          Other) has    44 elements
+Group    13 (            LIG) has    44 elements
+Group    14 (             NA) has    47 elements
+Group    15 (             CL) has    38 elements
+Group    16 (          Water) has 37938 elements
+Group    17 (            SOL) has 37938 elements
+Group    18 (      non-Water) has  2740 elements
+Group    19 (            Ion) has    85 elements
+Group    20 ( Water_and_ions) has 38023 elements
+Reading frame       0 time    0.000   
+Precision of md.xtc is 0.001 (nm)
+Using output precision of 0.001 (nm)
+Last frame      50000 time 100000.000    ->  frame  49999 time 99998.000      
+ ->  frame  50000 time 100000.000      
+Last written: frame  50000 time 100000.000
+
+
+GROMACS reminds you: "Don't Push Me, Cause I'm Close to the Edge" (Tricky)
+
+
+>>> gmx rmsf -s md.tpr -f md_center.xtc -o md_rmsf.xvg -res
+                 :-) GROMACS - gmx rmsf, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx rmsf -s md.tpr -f md_center.xtc -o md_rmsf.xvg -res
+
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Select group(s) for root mean square calculation
+Group     0 (         System) has 40678 elements
+Group     1 (        Protein) has  2611 elements
+Group     2 (      Protein-H) has  1350 elements
+Group     3 (        C-alpha) has   164 elements
+Group     4 (       Backbone) has   492 elements
+Group     5 (      MainChain) has   657 elements
+Group     6 (   MainChain+Cb) has   807 elements
+Group     7 (    MainChain+H) has   819 elements
+Group     8 (      SideChain) has  1792 elements
+Group     9 (    SideChain-H) has   693 elements
+Group    10 (    Prot-Masses) has  2611 elements
+Group    11 (    non-Protein) has 38067 elements
+Group    12 (          Other) has    44 elements
+Group    13 (            LIG) has    44 elements
+Group    14 (             NA) has    47 elements
+Group    15 (             CL) has    38 elements
+Group    16 (          Water) has 37938 elements
+Group    17 (            SOL) has 37938 elements
+Group    18 (      non-Water) has  2740 elements
+Group    19 (            Ion) has    85 elements
+Group    20 ( Water_and_ions) has 38023 elements
+Last frame      50000 time 100000.000   
+
+GROMACS reminds you: "Confirmed" (Star Trek)
+
+
+>>> gmx make_ndx -f md.tpr -o index_md.ndx
+               :-) GROMACS - gmx make_ndx, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx make_ndx -f md.tpr -o index_md.ndx
+
+
+Reading structure file
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+
+GROMACS reminds you: "Confirmed" (Star Trek)
+
+Using gmx hbond-legacy (legacy hbond, Protein=1, ligand=13)
+
+>>> gmx hbond-legacy -s md.tpr -f md.xtc -n index_md.ndx -num md_hbnum.xvg -tu ns -r 0.35
+             :-) GROMACS - gmx hbond-legacy, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx hbond-legacy -s md.tpr -f md.xtc -n index_md.ndx -num md_hbnum.xvg -tu ns -r 0.35
+
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Group     0 (         System) has 40678 elements
+Group     1 (        Protein) has  2611 elements
+Group     2 (      Protein-H) has  1350 elements
+Group     3 (        C-alpha) has   164 elements
+Group     4 (       Backbone) has   492 elements
+Group     5 (      MainChain) has   657 elements
+Group     6 (   MainChain+Cb) has   807 elements
+Group     7 (    MainChain+H) has   819 elements
+Group     8 (      SideChain) has  1792 elements
+Group     9 (    SideChain-H) has   693 elements
+Group    10 (    Prot-Masses) has  2611 elements
+Group    11 (    non-Protein) has 38067 elements
+Group    12 (          Other) has    44 elements
+Group    13 (            LIG) has    44 elements
+Group    14 (             NA) has    47 elements
+Group    15 (             CL) has    38 elements
+Group    16 (          Water) has 37938 elements
+Group    17 (            SOL) has 37938 elements
+Group    18 (      non-Water) has  2740 elements
+Group    19 (            Ion) has    85 elements
+Group    20 ( Water_and_ions) has 38023 elements
+Last frame      50000 time  100.000   
+
+GROMACS reminds you: "I Was Born to Have Adventure" (F. Zappa)
+
+
+[2/2] Plotting 07_md_Dynamics_Analysis.pdf ...
+Generated: /data/zhangyu/orgline_env/MD/DockMD/2.Result/Analysis/BCL2_A_MOL009849/07_md_Dynamics_Analysis.pdf
+
+================ Analysis [md]: 2D free energy landscape (fel2d) ================
+
+[1/2] Running GROMACS PCA analysis ...
+
+>>> gmx covar -s md.tpr -f md_center.xtc -o md_eigenvalues.xvg -v md_eigenvectors.trr -av md_average.pdb -l md_covar.log
+                :-) GROMACS - gmx covar, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx covar -s md.tpr -f md_center.xtc -o md_eigenvalues.xvg -v md_eigenvectors.trr -av md_average.pdb -l md_covar.log
+
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Group     0 (         System) has 40678 elements
+Group     1 (        Protein) has  2611 elements
+Group     2 (      Protein-H) has  1350 elements
+Group     3 (        C-alpha) has   164 elements
+Group     4 (       Backbone) has   492 elements
+Group     5 (      MainChain) has   657 elements
+Group     6 (   MainChain+Cb) has   807 elements
+Group     7 (    MainChain+H) has   819 elements
+Group     8 (      SideChain) has  1792 elements
+Group     9 (    SideChain-H) has   693 elements
+Group    10 (    Prot-Masses) has  2611 elements
+Group    11 (    non-Protein) has 38067 elements
+Group    12 (          Other) has    44 elements
+Group    13 (            LIG) has    44 elements
+Group    14 (             NA) has    47 elements
+Group    15 (             CL) has    38 elements
+Group    16 (          Water) has 37938 elements
+Group    17 (            SOL) has 37938 elements
+Group    18 (      non-Water) has  2740 elements
+Group    19 (            Ion) has    85 elements
+Group    20 ( Water_and_ions) has 38023 elements
+Select a group: Group     0 (         System) has 40678 elements
+Group     1 (        Protein) has  2611 elements
+Group     2 (      Protein-H) has  1350 elements
+Group     3 (        C-alpha) has   164 elements
+Group     4 (       Backbone) has   492 elements
+Group     5 (      MainChain) has   657 elements
+Group     6 (   MainChain+Cb) has   807 elements
+Group     7 (    MainChain+H) has   819 elements
+Group     8 (      SideChain) has  1792 elements
+Group     9 (    SideChain-H) has   693 elements
+Group    10 (    Prot-Masses) has  2611 elements
+Group    11 (    non-Protein) has 38067 elements
+Group    12 (          Other) has    44 elements
+Group    13 (            LIG) has    44 elements
+Group    14 (             NA) has    47 elements
+Group    15 (             CL) has    38 elements
+Group    16 (          Water) has 37938 elements
+Group    17 (            SOL) has 37938 elements
+Group    18 (      non-Water) has  2740 elements
+Group    19 (            Ion) has    85 elements
+Group    20 ( Water_and_ions) has 38023 elements
+Select a group: Calculating the average structure ...
+Last frame      50000 time 100000.000   
+Constructing covariance matrix (7833x7833) ...
+Last frame      50000 time 100000.000   
+Read 50001 frames
+
+Trace of the covariance matrix: 131.768 (nm^2)
+
+Diagonalizing ...
+
+Sum of the eigenvalues: 131.769 (nm^2)
+
+Writing eigenvalues to md_eigenvalues.xvg
+
+Writing average structure & eigenvectors 1--7833 to md_eigenvectors.trr
+Wrote the log to md_covar.log
+
+GROMACS reminds you: "I Caught It In the Face" (P.J. Harvey)
+
+
+>>> gmx anaeig -s md.tpr -f md_center.xtc -v md_eigenvectors.trr -2d md_proj_2d.xvg -first 1 -last 2
+                :-) GROMACS - gmx anaeig, 2025.4-conda_forge (-:
+
+Executable:   /data/zhangyu/miniconda3/envs/DockMD/bin.AVX2_256/gmx
+Data prefix:  /data/zhangyu/miniconda3/envs/DockMD
+Working dir:  /data/zhangyu/orgline_env/MD/DockMD/2.Result/MD_Setup/BCL2_A_MOL009849
+Command line:
+  gmx anaeig -s md.tpr -f md_center.xtc -v md_eigenvectors.trr -2d md_proj_2d.xvg -first 1 -last 2
+
+trr version: GMX_trn_file (single precision)
+Read non mass weighted average/minimum structure with 2611 atoms from md_eigenvectors.trr
+Read 7833 eigenvectors (for 2611 atoms)
+
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Reading file md.tpr, VERSION 2025.4-conda_forge (single precision)
+Group     0 (         System) has 40678 elements
+Group     1 (        Protein) has  2611 elements
+Group     2 (      Protein-H) has  1350 elements
+Group     3 (        C-alpha) has   164 elements
+Group     4 (       Backbone) has   492 elements
+Group     5 (      MainChain) has   657 elements
+Group     6 (   MainChain+Cb) has   807 elements
+Group     7 (    MainChain+H) has   819 elements
+Group     8 (      SideChain) has  1792 elements
+Group     9 (    SideChain-H) has   693 elements
+Group    10 (    Prot-Masses) has  2611 elements
+Group    11 (    non-Protein) has 38067 elements
+Group    12 (          Other) has    44 elements
+Group    13 (            LIG) has    44 elements
+Group    14 (             NA) has    47 elements
+Group    15 (             CL) has    38 elements
+Group    16 (          Water) has 37938 elements
+Group    17 (            SOL) has 37938 elements
+Group    18 (      non-Water) has  2740 elements
+Group    19 (            Ion) has    85 elements
+Group    20 ( Water_and_ions) has 38023 elements
+Select a group: Group     0 (         System) has 40678 elements
+Group     1 (        Protein) has  2611 elements
+Group     2 (      Protein-H) has  1350 elements
+Group     3 (        C-alpha) has   164 elements
+Group     4 (       Backbone) has   492 elements
+Group     5 (      MainChain) has   657 elements
+Group     6 (   MainChain+Cb) has   807 elements
+Group     7 (    MainChain+H) has   819 elements
+Group     8 (      SideChain) has  1792 elements
+Group     9 (    SideChain-H) has   693 elements
+Group    10 (    Prot-Masses) has  2611 elements
+Group    11 (    non-Protein) has 38067 elements
+Group    12 (          Other) has    44 elements
+Group    13 (            LIG) has    44 elements
+Group    14 (             NA) has    47 elements
+Group    15 (             CL) has    38 elements
+Group    16 (          Water) has 37938 elements
+Group    17 (            SOL) has 37938 elements
+Group    18 (      non-Water) has  2740 elements
+Group    19 (            Ion) has    85 elements
+Group    20 ( Water_and_ions) has 38023 elements
+Select a group: 2 eigenvectors selected for output: 1 2
+Last frame      50000 time 100000.000   
+
+
+GROMACS reminds you: "In a talk you have a choice: You can make one point or no points." (Paul Sigler)
+
+
+[2/2] Plotting 2D free energy landscape ...
+Generated standard version: /data/zhangyu/orgline_env/MD/DockMD/2.Result/Analysis/BCL2_A_MOL009849/08_md_FEL_Plot.png
+Generated advanced version: /data/zhangyu/orgline_env/MD/DockMD/2.Result/Analysis/BCL2_A_MOL009849/09_md_FEL_Plot_Advanced.png
+
+================ Analysis [md]: 3D free energy landscape (fel3d) ================
+3D high-resolution static image generated: /data/zhangyu/orgline_env/MD/DockMD/2.Result/Analysis/BCL2_A_MOL009849/10_md_FEL_3D_Advanced.png
+3D interactive HTML generated: /data/zhangyu/orgline_env/MD/DockMD/2.Result/Analysis/BCL2_A_MOL009849/11_md_FEL_3D_Interactive.html
+
+[OK] Analysis finished. All figures are in /data/zhangyu/orgline_env/MD/DockMD/2.Result/Analysis/BCL2_A_MOL009849
+
+[OK] Current step finished. Check progress: python pipeline.py status
